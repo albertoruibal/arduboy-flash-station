@@ -1,0 +1,5 @@
+{
+  "name": "arduboy-flash-station-web",
+  "private": true,
+  "type": "module"
+}

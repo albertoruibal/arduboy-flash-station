@@ -1,0 +1,37 @@
+diff --git a/waternet.ino b/waternet.ino
+index d7a6e80..041eaf2 100644
+--- a/waternet.ino
++++ b/waternet.ino
+@@ -2,19 +2,19 @@
+ #include <stdio.h>
+ #include <string.h>
+ 
+-#include "src\commonvars.h"
+-#include "src\intro.h"
+-#include "src\levelselect.h"
+-#include "src\helpscreens.h"
+-#include "src\sound.h"
+-#include "src\cursor.h"
+-#include "src\printfuncs.h"
+-#include "src\game.h"
+-#include "src\titlescreen.h"
+-#include "src\levelscleared.h"
+-#include "src\savestate.h"
+-#include "src\level.h"
+-#include "src\helperfuncs.h"
++#include "src/commonvars.h"
++#include "src/intro.h"
++#include "src/levelselect.h"
++#include "src/helpscreens.h"
++#include "src/sound.h"
++#include "src/cursor.h"
++#include "src/printfuncs.h"
++#include "src/game.h"
++#include "src/titlescreen.h"
++#include "src/levelscleared.h"
++#include "src/savestate.h"
++#include "src/level.h"
++#include "src/helperfuncs.h"
+ 
+ //intialisation of game & global variables
+ void setup()

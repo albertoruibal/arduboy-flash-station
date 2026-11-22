@@ -1,0 +1,42 @@
+diff --git a/src/entities/Fish.h b/src/entities/Fish.h
+index 7ba45c0..742422e 100644
+--- a/src/entities/Fish.h
++++ b/src/entities/Fish.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Arduboy2Ext.h"
++#include "../utils/Enums.h"
+ 
+ class Fish {
+ 
+diff --git a/src/entities/Player.h b/src/entities/Player.h
+index d03f768..36c2c99 100644
+--- a/src/entities/Player.h
++++ b/src/entities/Player.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Arduboy2Ext.h"
++#include "../utils/Enums.h"
+ 
+ class Player {
+ 
+diff --git a/src/entities/Turtle.h b/src/entities/Turtle.h
+index 8dd0592..98e1238 100644
+--- a/src/entities/Turtle.h
++++ b/src/entities/Turtle.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Arduboy2Ext.h"
++#include "../utils/Enums.h"
+ 
+ class Turtle {
+ 

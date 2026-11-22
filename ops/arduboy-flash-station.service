@@ -1,0 +1,17 @@
+[Unit]
+Description=Arduboy Flash Station
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Replace with the repository checkout location before installing.
+WorkingDirectory=/path/to/arduboy-flash-station
+Environment=COMPOSE_HTTP_TIMEOUT=120
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,207 @@
+diff --git a/src/entityTemplates.h b/src/entityTemplates.h
+index 678879c..e5074a6 100644
+--- a/src/entityTemplates.h
++++ b/src/entityTemplates.h
+@@ -48,152 +48,152 @@ constexpr uint8_t healthAndDamage(uint8_t health, uint8_t damage) {
+ 
+ const uint8_t PROGMEM entityProperties[NUM_ENTITIES * NUM_ENTITY_PROPS] = {
+     // 0 SWORD
+-    widthAndHeight(16, 16),
+-    healthAndDamage(0, 1),
++    255,
++    1,
+     20,             // duration
+     true,           // needsMask
+ 
+     // 1, BOOMERANG
+-    widthAndHeight(8, 8),
+-    healthAndDamage(0, 0),
++    119,
++    0,
+     20,
+     true,
+ 
+     // 2, BOMB
+-    widthAndHeight(8, 8),
+-    healthAndDamage(0, 0),
++    119,
++    0,
+     150,
+     true,
+ 
+     // 3, CHEST
+-    widthAndHeight(14, 8),
+-    healthAndDamage(0, 0),
++    215,
++    0,
+     20,
+     false,
+ 
+     // 4, HEART
+-    widthAndHeight(7, 8),
+-    healthAndDamage(0, 0),
++    103,
++    0,
+     180,
+     true,
+ 
+     // 5, KEY
+-    widthAndHeight(3, 8),
+-    healthAndDamage(0, 0),
++    39,
++    0,
+     0,
+     true,
+ 
+     // 6, BLOB
+-    widthAndHeight(8, 8),
+-    healthAndDamage(2, 1),
++    119,
++    33,
+     0,          // duration
+     true,       // needsMask
+ 
+     // 7, BAT
+-    widthAndHeight(8, 8),
+-    healthAndDamage(1, 1),
++    119,
++    17,
+     0,
+     true,
+ 
+     // 8, SKELETON
+-    widthAndHeight(16, 16),
+-    healthAndDamage(2, 1),
++    255,
++    33,
+     0,
+     true,
+ 
+     // 9, SPIKE
+-    widthAndHeight(8, 8),
+-    healthAndDamage(0, 1),
++    119,
++    1,
+     11,
+     false,
+ 
+     // 10, SNAKE
+-    widthAndHeight(13, 8),
+-    healthAndDamage(1, 1),
++    199,
++    17,
+     11,
+     true,
+ 
+     // 11, GIANT_BAT
+-    widthAndHeight(16, 16),
+-    healthAndDamage(8, 1),
++    255,
++    129,
+     10,
+     true,
+ 
+     // 12, BLOB_MOTHER
+-    widthAndHeight(15, 16),
+-    healthAndDamage(6, 1),
++    239,
++    97,
+     10,
+     true,
+ 
+     // 13, NEMESIS
+-    widthAndHeight(8, 8),
+-    healthAndDamage(15, 0),
++    119,
++    240,
+     30,
+     true,
+ 
+     // 14, TELEPORTER
+-    widthAndHeight(16, 4),
+-    healthAndDamage(0, 0),
++    243,
++    0,
+     0,
+     false,
+ 
+     // 15, LOCK
+-    widthAndHeight(16, 16),
+-    healthAndDamage(1, 0),
++    255,
++    16,
+     0,
+     false,
+ 
+     // 16, BOSS_LOCK
+-    widthAndHeight(16, 16),
+-    healthAndDamage(1, 0),
++    255,
++    16,
+     0,
+     false,
+ 
+     // 17, PROJECTILE
+-    widthAndHeight(8, 8),
+-    healthAndDamage(0, 2),
++    119,
++    2,
+     20,
+     false,
+ 
+     // 18, EXPLOSION
+-    widthAndHeight(16, 16),
+-    healthAndDamage(0 , 1),
++    255,
++    1,
+     20,
+     false,
+ 
+     // 19, SECRET_WALL
+-    widthAndHeight(16, 16),
+-    healthAndDamage(1, 0),
++    255,
++    16,
+     0,
+     false,
+ 
+     // 20, TRIGGER_DOOR
+-    widthAndHeight(16, 8),
+-    healthAndDamage(0, 0),
++    247,
++    0,
+     20,
+     false,
+ 
+     // 21, SWITCH
+-    widthAndHeight(8, 8),
+-    healthAndDamage(0, 0),
++    119,
++    0,
+     0,
+     false,
+ 
+     // 22, POT
+-    widthAndHeight(8, 8),
+-    healthAndDamage(0, 0),
++    119,
++    0,
+     0,
+     false,
+ 
+     // 23, SUNKEN_BRIDGE
+-    widthAndHeight(0, 0),
+-    healthAndDamage(0, 0),
++    -1,
++    0,
+     0,
+     false,
+ 
+     // 24, TORCH
+-    widthAndHeight(8, 8),
+-    healthAndDamage(1, 0),
++    119,
++    16,
+     0,
+     false
+ };

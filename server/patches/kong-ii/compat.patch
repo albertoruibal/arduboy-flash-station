@@ -1,0 +1,121 @@
+diff --git a/KongII.ino b/Kong.ino
+similarity index 100%
+rename from KongII.ino
+rename to Kong.ino
+diff --git a/src/entities/Bird.h b/src/entities/Bird.h
+index c6d206d..13f5cf9 100644
+--- a/src/entities/Bird.h
++++ b/src/entities/Bird.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Bird {
+diff --git a/src/entities/Birds.h b/src/entities/Birds.h
+index 7eadbfa..e58c93d 100644
+--- a/src/entities/Birds.h
++++ b/src/entities/Birds.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Bird.h"
+ 
+ class Birds {
+diff --git a/src/entities/Clapper.h b/src/entities/Clapper.h
+index c52504d..cddeea5 100644
+--- a/src/entities/Clapper.h
++++ b/src/entities/Clapper.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ 
+ class Clapper {
+ 
+diff --git a/src/entities/Clappers.h b/src/entities/Clappers.h
+index 06c24ec..5761016 100644
+--- a/src/entities/Clappers.h
++++ b/src/entities/Clappers.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Clapper.h"
+ 
+ class Clappers {
+diff --git a/src/entities/Key.h b/src/entities/Key.h
+index 65fd9c5..25aa48a 100644
+--- a/src/entities/Key.h
++++ b/src/entities/Key.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Key {
+diff --git a/src/entities/Kong.h b/src/entities/Kong.h
+index 192181d..6b96f20 100644
+--- a/src/entities/Kong.h
++++ b/src/entities/Kong.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Kong {
+diff --git a/src/entities/Player.h b/src/entities/Player.h
+index 9825447..fdab7da 100755
+--- a/src/entities/Player.h
++++ b/src/entities/Player.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Player {
+diff --git a/src/entities/Spark.h b/src/entities/Spark.h
+index 72717ec..09608ff 100644
+--- a/src/entities/Spark.h
++++ b/src/entities/Spark.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Spark {
+diff --git a/src/entities/Sparks.h b/src/entities/Sparks.h
+index 2bac5ca..8aac958 100644
+--- a/src/entities/Sparks.h
++++ b/src/entities/Sparks.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Spark.h"
+ 
+ class Sparks {

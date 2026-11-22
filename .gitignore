@@ -1,0 +1,39 @@
+# Upstream source checkouts and generated game artifacts
+/tools/*
+!/tools/ArduinoSketch/
+/tools/ArduinoSketch/*
+!/tools/ArduinoSketch/.gitkeep
+
+/library/*
+!/library/.gitkeep
+
+# Third-party emulator assets fetched by scripts/vendor-ardens.sh
+/web/vendor/ardens/*
+!/web/vendor/ardens/.gitkeep
+
+# Generated TLS material
+/ops/certs/*
+!/ops/certs/.gitkeep
+!/ops/certs/.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local secrets
+.env
+.env.*

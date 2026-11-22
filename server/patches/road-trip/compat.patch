@@ -1,0 +1,35 @@
+diff --git a/RoadTrip_HighScore.ino b/RoadTrip_HighScore.ino
+index bc2cb04..fce7893 100644
+--- a/RoadTrip_HighScore.ino
++++ b/RoadTrip_HighScore.ino
+@@ -1,4 +1,4 @@
+-#include "src/Utils/Arduboy2Ext.h"
++#include "src/utils/Arduboy2Ext.h"
+ 
+ uint8_t clearScores = 0;
+ 
+diff --git a/src/entities/Slot.h b/src/entities/Slot.h
+index a5d8169..444a0b5 100755
+--- a/src/entities/Slot.h
++++ b/src/entities/Slot.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
++#include "../utils/Arduboy2Ext.h"
+ 
+ struct Slot {
+ 
+diff --git a/src/utils/EEPROM_Utils.h b/src/utils/EEPROM_Utils.h
+index ac0453c..f6492e6 100644
+--- a/src/utils/EEPROM_Utils.h
++++ b/src/utils/EEPROM_Utils.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "Arduboy2Ext.h"
+-#include "../Entities/Slot.h"
++#include "../entities/Slot.h"
+ #include "HighScoreEditor.h"
+ 
+ #define EEPROM_START                  EEPROM_STORAGE_SPACE_START + 150

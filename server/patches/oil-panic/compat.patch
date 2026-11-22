@@ -1,0 +1,65 @@
+diff --git a/OilPanic.ino b/OilPanic.ino
+index 344aa66..f03583d 100644
+--- a/OilPanic.ino
++++ b/OilPanic.ino
+@@ -1,7 +1,7 @@
+ #include "src/utils/Arduboy2Ext.h"
+ #include <ArduboyTones.h>
+ #include "src/images/Images.h"
+-#include "src/utils/Consts.h"
++#include "src/utils/consts.h"
+ #include "src/utils/EEPROM_Utils.h"
+ #include "src/entities/Entities.h"
+ #include "src/sounds/Sounds.h"
+diff --git a/src/entities/Catcher.h b/src/entities/Catcher.h
+index b6beddc..81e1513 100644
+--- a/src/entities/Catcher.h
++++ b/src/entities/Catcher.h
+@@ -2,7 +2,7 @@
+ 
+ #include <Arduboy2.h>
+ #include "../images/Images.h"
+-#include "../utils/Consts.h"
++#include "../utils/consts.h"
+ 
+ struct Catcher {
+ 
+diff --git a/src/entities/Oil.h b/src/entities/Oil.h
+index b14f5fd..db2b6dc 100644
+--- a/src/entities/Oil.h
++++ b/src/entities/Oil.h
+@@ -3,7 +3,7 @@
+ #include <Arduboy2.h>
+ #include <ArduboyTones.h>
+ #include "../images/Images.h"
+-#include "../utils/Consts.h"
++#include "../utils/consts.h"
+ 
+ struct Oil {
+ 
+diff --git a/src/entities/Oils.h b/src/entities/Oils.h
+index ebf882e..6982cdf 100644
+--- a/src/entities/Oils.h
++++ b/src/entities/Oils.h
+@@ -2,7 +2,7 @@
+ 
+ #include <Arduboy2.h>
+ #include "../images/Images.h"
+-#include "../utils/Consts.h"
++#include "../utils/consts.h"
+ #include "Oil.h"
+ 
+ #define LAUNCH_DELAY_MAX 120
+diff --git a/src/entities/Player.h b/src/entities/Player.h
+index ada715d..14f6265 100644
+--- a/src/entities/Player.h
++++ b/src/entities/Player.h
+@@ -2,7 +2,7 @@
+ 
+ #include <Arduboy2.h>
+ #include "../images/Images.h"
+-#include "../utils/Consts.h"
++#include "../utils/consts.h"
+ 
+ struct Player {
+ 

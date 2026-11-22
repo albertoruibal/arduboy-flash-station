@@ -1,0 +1,14 @@
+.git
+.venv
+.env
+.env.*
+tools/
+library/
+catalog/
+__pycache__/
+*.pyc
+AGENTS.md
+ops/certs/*.key
+ops/certs/*.crt
+ops/certs/*.csr
+ops/certs/*.srl

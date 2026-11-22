@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030604">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d09'/%3E%3Crect x='5' y='9' width='22' height='14' rx='2' fill='%230b2417' stroke='%232f7d58'/%3E%3Crect x='8' y='12' width='3' height='3' fill='%238fffc3'/%3E%3Crect x='13' y='12' width='3' height='3' fill='%238fffc3' opacity='.7'/%3E%3Crect x='18' y='12' width='3' height='3' fill='%238fffc3' opacity='.4'/%3E%3Crect x='8' y='17' width='3' height='3' fill='%238fffc3' opacity='.4'/%3E%3Crect x='13' y='17' width='3' height='3' fill='%238fffc3' opacity='.7'/%3E%3Crect x='18' y='17' width='3' height='3' fill='%238fffc3'/%3E%3C/svg%3E">
+<title>Arduboy preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { width: 100%; height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    background: #030604;
+    color: #dff7e9;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; overflow: hidden; background: #030604; }
+  #screen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    outline: none;
+  }
+  .effects {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at 50% 45%, transparent 52%, rgba(0, 0, 0, .42) 100%),
+      linear-gradient(118deg, rgba(255, 255, 255, .045) 0%, transparent 28%, transparent 74%, rgba(255, 255, 255, .02) 100%);
+    opacity: .62;
+  }
+  #hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    pointer-events: none;
+  }
+  .hud-brand {
+    display: grid;
+    gap: 1px;
+    padding: 8px 11px;
+    border: 1px solid rgba(159, 206, 183, .16);
+    border-radius: 8px;
+    background: rgba(4, 9, 6, .68);
+    color: #7f9c8d;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 9px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .hud-brand strong { color: #bfffd8; font-size: 10px; letter-spacing: .2em; }
+  #close {
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid rgba(159, 206, 183, .2);
+    border-radius: 9px;
+    background: rgba(4, 9, 6, .78);
+    color: #a9c9b7;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .16s ease, border-color .16s ease, background .16s ease;
+  }
+  #close:hover { color: #eafff2; border-color: rgba(143, 255, 195, .45); background: rgba(10, 24, 16, .9); }
+  #hint {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    color: #647c70;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 9px;
+    letter-spacing: .06em;
+    pointer-events: none;
+  }
+  #hint kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1px solid rgba(159, 206, 183, .18);
+    border-radius: 4px;
+    background: rgba(4, 9, 6, .74);
+    color: #9fb8aa;
+    font: inherit;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at center, rgba(8, 9, 11, .72), rgba(3, 6, 4, .97)),
+      linear-gradient(180deg, rgba(5, 10, 7, .2), rgba(2, 4, 3, .5));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  #overlay.hidden { display: none; }
+  .overlay-card {
+    width: min(430px, 100%);
+    padding: 24px;
+    border: 1px solid rgba(159, 206, 183, .2);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(13, 22, 17, .97), rgba(5, 9, 7, .99));
+    box-shadow: 0 30px 100px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05);
+    text-align: center;
+  }
+  .spinner {
+    width: 34px;
+    height: 34px;
+    margin: 2px auto 16px;
+    border: 2px solid rgba(143, 255, 195, .12);
+    border-top-color: #8fffc3;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    box-shadow: 0 0 20px rgba(79, 240, 154, .12);
+  }
+  #overlay.error .spinner { display: none; }
+  #overlay.ready .spinner { display: none; }
+  .overlay-eyebrow {
+    margin: 0;
+    color: #8fffc3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  #overlay h1 {
+    margin: 8px 0 0;
+    color: #ecfff4;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+    text-transform: none;
+  }
+  #overlay p {
+    margin: 9px 0 0;
+    color: #90a79b;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  #overlay.error p { color: #ffc6c6; }
+  #retry {
+    margin-top: 17px;
+    padding: 8px 14px;
+    border: 1px solid rgba(143, 255, 195, .35);
+    border-radius: 8px;
+    background: rgba(18, 54, 37, .7);
+    color: #d4ffe7;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease;
+  }
+  #retry:hover { border-color: rgba(143, 255, 195, .65); background: rgba(26, 80, 54, .8); }
+  :focus-visible { outline: 2px solid #8fffc3; outline-offset: 2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="screen" tabindex="0" aria-label="Arduboy emulator screen"></canvas>
+  <div class="effects" aria-hidden="true"></div>
+  <div id="hud" aria-hidden="false">
+    <div id="brand" class="hud-brand"><span>Arduboy</span><strong>Preview</strong></div>
+    <button id="close" type="button" title="Close preview" aria-label="Close preview">&times;</button>
+  </div>
+  <div id="hint" aria-hidden="true">
+    <kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> move
+    <span aria-hidden="true">&middot;</span>
+    <kbd>A</kbd>/<kbd>Z</kbd> <kbd>B</kbd>/<kbd>S</kbd>/<kbd>X</kbd> buttons
+  </div>
+  <div id="overlay">
+    <div class="overlay-card" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="overlay-eyebrow">Arduboy preview</p>
+      <h1 id="title">Arduboy preview</h1>
+      <p id="message">Loading the emulator...</p>
+      <button id="retry" type="button" hidden>Retry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("slug") || "";
+  const build = params.get("build") || "";
+  const gameTitle = params.get("title") || (slug ? slug.replace(/-/g, " ") : "Arduboy preview");
+  const canvas = document.getElementById("screen");
+  const overlay = document.getElementById("overlay");
+  const message = document.getElementById("message");
+  const title = document.getElementById("title");
+  const retry = document.getElementById("retry");
+  let ready = false;
+  const embedded = window.parent !== window;
+  if (embedded) {
+    document.getElementById("close").hidden = true;
+    document.getElementById("brand").hidden = true;
+  }
+
+  title.textContent = gameTitle;
+  document.title = gameTitle + " \u00b7 Arduboy preview";
+
+  function fail(text) {
+    ready = false;
+    overlay.classList.remove("hidden", "ready");
+    overlay.classList.add("error");
+    message.textContent = text;
+    retry.hidden = false;
+  }
+
+  function showStart() {
+    ready = true;
+    overlay.classList.remove("hidden", "error");
+    overlay.classList.add("ready");
+    message.textContent = "Click to start";
+    retry.hidden = true;
+    canvas.focus();
+  }
+
+  function begin() {
+    if (!ready) return;
+    ready = false;
+    overlay.classList.add("hidden");
+    overlay.classList.remove("ready");
+    canvas.focus();
+  }
+
+  function setParam(key, value) {
+    try {
+      return window.Module.ccall("setparam", "number", ["string", "string"], [key, value]);
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  async function loadGame() {
+    if (!slug) {
+      fail("No game was selected.");
+      return;
+    }
+    const hexUrl = "/api/games/" + encodeURIComponent(slug) + "/hex" +
+      (build ? "?build=" + encodeURIComponent(build) : "");
+    message.textContent = "Loading game...";
+    try {
+      const response = await fetch(hexUrl);
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status + " while loading the game");
+      }
+      const buffer = await response.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      const pointer = window.Module._malloc(bytes.length);
+      window.Module.HEAPU8.set(bytes, pointer);
+      window.Module.ccall(
+        "load_file",
+        "number",
+        ["string", "string", "number", "number"],
+        ["file", slug + ".hex", pointer, bytes.length]
+      );
+      window.Module._free(pointer);
+      title.textContent = gameTitle;
+      showStart();
+    } catch (error) {
+      fail(String(error.message || error));
+    }
+  }
+
+  window.Module = {
+    canvas,
+    locateFile: (path) => "/vendor/ardens/" + path,
+    print: (text) => console.log(text),
+    printErr: (text) => console.warn(text),
+    onRuntimeInitialized: async () => {
+      setParam("display", "sh1106");
+      setParam("loading", "1");
+      await loadGame();
+    }
+  };
+
+  retry.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    retry.hidden = true;
+    overlay.classList.remove("error");
+    message.textContent = "Retrying...";
+    await loadGame();
+  });
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === retry || overlay.classList.contains("error")) return;
+    begin();
+  });
+  document.addEventListener("pointerdown", () => begin(), true);
+  document.addEventListener("keydown", () => begin(), true);
+
+  canvas.addEventListener("click", () => canvas.focus());
+  canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  document.getElementById("close").addEventListener("click", () => {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "arduboy-emulator-close" }, window.location.origin);
+    } else {
+      window.location.href = "/";
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && embedded) {
+      window.parent.postMessage({ type: "arduboy-emulator-close" }, window.location.origin);
+    }
+  });
+
+  if (!slug) {
+    fail("No game was selected.");
+  }
+})();
+</script>
+<script src="/vendor/ardens/ArdensPlayer.js"></script>
+</body>
+</html>

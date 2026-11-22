@@ -1,0 +1,143 @@
+diff --git a/src/entities/Barrel.h b/src/entities/Barrel.h
+index 4ef0170..9701361 100755
+--- a/src/entities/Barrel.h
++++ b/src/entities/Barrel.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Barrel {
+diff --git a/src/entities/Base.h b/src/entities/Base.h
+index 7905e48..b3f7d4f 100755
+--- a/src/entities/Base.h
++++ b/src/entities/Base.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ 
+ class Base {
+ 
+diff --git a/src/entities/Crane.h b/src/entities/Crane.h
+index e5c6fd7..e3ed4fe 100755
+--- a/src/entities/Crane.h
++++ b/src/entities/Crane.h
+@@ -2,7 +2,7 @@
+ 
+ #include "../utils/Arduboy2Ext.h"
+ 
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ #include "Base.h"
+ 
+diff --git a/src/entities/Dinner.h b/src/entities/Dinner.h
+index 1e8094d..f33e164 100755
+--- a/src/entities/Dinner.h
++++ b/src/entities/Dinner.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Base.h"
+ 
+ class Dinner : public Base {
+diff --git a/src/entities/Fire.h b/src/entities/Fire.h
+index 1a271ce..2b49923 100755
+--- a/src/entities/Fire.h
++++ b/src/entities/Fire.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Base.h"
+ 
+ class Fire : public Base {
+diff --git a/src/entities/Girder.h b/src/entities/Girder.h
+index 55b8ab6..26baa1a 100755
+--- a/src/entities/Girder.h
++++ b/src/entities/Girder.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Girder {
+diff --git a/src/entities/Gorilla.h b/src/entities/Gorilla.h
+index a2a3140..150a3df 100755
+--- a/src/entities/Gorilla.h
++++ b/src/entities/Gorilla.h
+@@ -3,7 +3,7 @@
+ #include "../arduboyTones/ArduboyTonesPitches.h"
+ #include "../arduboyTones/ArduboyTonesExt.h"
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Barrel.h"
+ 
+ #define GORILLA_X_POSITION_1 13
+diff --git a/src/entities/Hook.h b/src/entities/Hook.h
+index 9d5ea40..7d47657 100755
+--- a/src/entities/Hook.h
++++ b/src/entities/Hook.h
+@@ -3,7 +3,7 @@
+ #include "../arduboyTones/ArduboyTonesPitches.h"
+ #include "../arduboyTones/ArduboyTonesExt.h"
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Base.h"
+ 
+ class Hook : public Base {
+diff --git a/src/entities/Lever.h b/src/entities/Lever.h
+index 5b0eac1..dea793b 100755
+--- a/src/entities/Lever.h
++++ b/src/entities/Lever.h
+@@ -3,7 +3,7 @@
+ #include "../arduboyTones/ArduboyTonesPitches.h"
+ #include "../arduboyTones/ArduboyTonesExt.h"
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ #include "Crane.h"
+ #include "Base.h"
+diff --git a/src/entities/Plate.h b/src/entities/Plate.h
+index f67684f..3394ee6 100755
+--- a/src/entities/Plate.h
++++ b/src/entities/Plate.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "Base.h"
+ 
+ class Plate : public Base {
+diff --git a/src/entities/Player.h b/src/entities/Player.h
+index 9dd46e1..b8bb6a2 100755
+--- a/src/entities/Player.h
++++ b/src/entities/Player.h
+@@ -3,7 +3,7 @@
+ #include "../arduboyTones/ArduboyTonesPitches.h"
+ #include "../arduboyTones/ArduboyTonesExt.h"
+ #include "../utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Enums.h"
+ #include "../map/Coordinates.h"
+ 
+ class Player {

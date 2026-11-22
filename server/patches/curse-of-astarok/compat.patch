@@ -1,0 +1,26 @@
+diff --git a/src/entities/TownItem.cpp b/src/entities/TownItem.cpp
+index df34a29..0bf5894 100644
+--- a/src/entities/TownItem.cpp
++++ b/src/entities/TownItem.cpp
+@@ -1,7 +1,7 @@
+ #include "TownItem.h"
+ 
+ #include "../utils/Arduboy2Ext.h"
+-#include "../ardBitmap/ArdBitMap.h"
++#include "../ardBitmap/ArdBitmap.h"
+ #include "../utils/Constants.h"
+ #include "../utils/Utils.h"
+ #include "../utils/Enums.h"
+diff --git a/src/utils/Constants.h b/src/utils/Constants.h
+index 5731439..45fe981 100644
+--- a/src/utils/Constants.h
++++ b/src/utils/Constants.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+ #include "Enums.h"
+-#include "../utils/messages-constants.h"
++#include "messages-constants.h"
+ 
+ #define _DEBUG
+ #define _CHANGE_ENEMY

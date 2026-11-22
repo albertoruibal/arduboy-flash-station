@@ -1,0 +1,78 @@
+diff --git a/src/entities/Ambulance.h b/src/entities/Ambulance.h
+index eb8a475..ecc4a93 100644
+--- a/src/entities/Ambulance.h
++++ b/src/entities/Ambulance.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
++#include "../utils/Arduboy2Ext.h"
+ 
+ class Ambulance {
+ 
+diff --git a/src/entities/Angel.h b/src/entities/Angel.h
+index 3dbee27..02fa733 100644
+--- a/src/entities/Angel.h
++++ b/src/entities/Angel.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
++#include "../utils/Arduboy2Ext.h"
+ 
+ class Angel {
+ 
+diff --git a/src/entities/Coin.h b/src/entities/Coin.h
+index 2120074..3a105da 100644
+--- a/src/entities/Coin.h
++++ b/src/entities/Coin.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Arduboy2Ext.h"
++#include "../utils/Enums.h"
+ 
+ class Coin {
+ 
+diff --git a/src/entities/OtherCar.h b/src/entities/OtherCar.h
+index 764a9c3..e553b65 100644
+--- a/src/entities/OtherCar.h
++++ b/src/entities/OtherCar.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Arduboy2Ext.h"
++#include "../utils/Enums.h"
+ 
+ class OtherCar {
+ 
+diff --git a/src/entities/Player.h b/src/entities/Player.h
+index 6c459a9..3cb7da2 100644
+--- a/src/entities/Player.h
++++ b/src/entities/Player.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
+-#include "../Utils/Enums.h"
++#include "../utils/Arduboy2Ext.h"
++#include "../utils/Enums.h"
+ 
+ class Player {
+ 
+diff --git a/src/entities/Victim.h b/src/entities/Victim.h
+index e26c75d..7f44134 100644
+--- a/src/entities/Victim.h
++++ b/src/entities/Victim.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ 
+-#include "../Utils/Arduboy2Ext.h"
++#include "../utils/Arduboy2Ext.h"
+ 
+ class Victim {
+ 

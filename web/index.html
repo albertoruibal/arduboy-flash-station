@@ -1,0 +1,2530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050709">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d09'/%3E%3Crect x='5' y='9' width='22' height='14' rx='2' fill='%230b2417' stroke='%232f7d58'/%3E%3Crect x='8' y='12' width='3' height='3' fill='%238fffc3'/%3E%3Crect x='13' y='12' width='3' height='3' fill='%238fffc3' opacity='.7'/%3E%3Crect x='18' y='12' width='3' height='3' fill='%238fffc3' opacity='.4'/%3E%3Crect x='8' y='17' width='3' height='3' fill='%238fffc3' opacity='.4'/%3E%3Crect x='13' y='17' width='3' height='3' fill='%238fffc3' opacity='.7'/%3E%3Crect x='18' y='17' width='3' height='3' fill='%238fffc3'/%3E%3C/svg%3E">
+<title>Arduboy Flash Station</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #050709;
+    --bg-soft: #080c10;
+    --panel: #0b1116;
+    --panel-2: #0f161c;
+    --panel-3: #131c23;
+    --line: rgba(159, 206, 183, .12);
+    --line-strong: rgba(159, 206, 183, .22);
+    --text: #e7f2eb;
+    --muted: #90a79b;
+    --muted-2: #63786d;
+    --mint: #8fffc3;
+    --mint-strong: #4ff09a;
+    --mint-deep: #123e2b;
+    --amber: #f4c978;
+    --red: #ff8585;
+    --ice: #9cc7ff;
+    --shadow: 0 22px 70px rgba(0, 0, 0, .55);
+    --radius: 16px;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  .hidden { display: none !important; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 8% -10%, rgba(48, 160, 105, .16), transparent 60%),
+      radial-gradient(900px 600px at 95% 0%, rgba(50, 100, 160, .12), transparent 60%),
+      radial-gradient(700px 520px at 50% 110%, rgba(79, 240, 154, .055), transparent 65%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(159, 206, 183, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(159, 206, 183, .035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(circle at 50% 26%, #000 0%, rgba(0, 0, 0, .65) 45%, transparent 82%);
+    mask-image: radial-gradient(circle at 50% 26%, #000 0%, rgba(0, 0, 0, .65) 45%, transparent 82%);
+  }
+  body.modal-open { overflow: hidden; }
+  ::selection { background: rgba(79, 240, 154, .3); color: #fff; }
+  * { scrollbar-width: thin; scrollbar-color: #2a4035 transparent; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #253a30; border-radius: 999px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #345544; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; color: inherit; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+  .icon { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .eyebrow {
+    margin: 0;
+    color: var(--mint);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 13px clamp(16px, 3vw, 38px);
+    border-bottom: 1px solid var(--line);
+    background: rgba(5, 7, 9, .76);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+  }
+  .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    border: 1px solid rgba(143, 255, 195, .18);
+    border-radius: 13px;
+    background: linear-gradient(145deg, #143425, #080e0b 65%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 24px rgba(79, 240, 154, .08);
+  }
+  .logo svg { width: 29px; height: 29px; display: block; }
+  .brand-copy { display: grid; gap: 1px; min-width: 0; }
+  .brand-copy .kicker {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .brand-copy h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -.015em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(8, 13, 16, .72);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+  .badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #52645b;
+    box-shadow: 0 0 0 3px rgba(82, 100, 91, .1);
+  }
+  .badge.ready { color: #b8ffd4; border-color: rgba(79, 240, 154, .34); background: rgba(16, 48, 33, .5); }
+  .badge.ready::before { background: var(--mint); box-shadow: 0 0 12px rgba(143, 255, 195, .85); animation: pulse 2.2s ease-in-out infinite; }
+  .badge.bootloader { color: var(--amber); border-color: rgba(244, 201, 120, .32); background: rgba(44, 34, 15, .44); }
+  .badge.bootloader::before { background: var(--amber); }
+  .badge.error { color: var(--red); border-color: rgba(255, 133, 133, .32); }
+  .badge.error::before { background: var(--red); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: rgba(14, 21, 26, .78);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: rgba(143, 255, 195, .34); background: rgba(20, 32, 27, .9); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.primary {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(79, 240, 154, .48);
+    background: linear-gradient(145deg, #1f7249, #123f2b);
+    color: #e0ffec;
+    box-shadow: 0 6px 20px rgba(23, 95, 61, .22), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .btn.primary::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -75%;
+    width: 45%;
+    height: 220%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16), transparent);
+    transform: rotate(18deg);
+    transition: left .45s ease;
+    pointer-events: none;
+  }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(145deg, #268759, #175235); border-color: rgba(143, 255, 195, .72); }
+  .btn.primary:hover:not(:disabled)::after { left: 135%; }
+  .btn.warn { border-color: rgba(244, 201, 120, .3); color: var(--amber); background: rgba(31, 25, 12, .55); }
+  .btn.warn:hover:not(:disabled) { border-color: rgba(244, 201, 120, .6); background: rgba(43, 34, 16, .7); }
+  .btn.icon-only { padding: 0; }
+  .btn.icon-only .btn-label { display: none; }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: rgba(10, 15, 18, .7);
+    color: var(--muted);
+    transition: color .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--line-strong); background: rgba(20, 30, 26, .9); }
+
+  /* ---------- shell / hero ---------- */
+  main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 3vw, 38px) 120px;
+  }
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+    gap: clamp(26px, 5vw, 76px);
+    align-items: center;
+    padding: clamp(38px, 6vw, 82px) 0 clamp(34px, 4.5vw, 62px);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(143, 255, 195, .26), rgba(143, 255, 195, .04) 42%, transparent 78%);
+  }
+  .hero-copy { min-width: 0; }
+  .hero .eyebrow { display: inline-flex; align-items: center; gap: 9px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px rgba(143, 255, 195, .85); animation: pulse 2.2s ease-in-out infinite; }
+  .hero h1 {
+    margin: 17px 0 0;
+    max-width: 13ch;
+    font-size: clamp(42px, 5.4vw, 76px);
+    font-weight: 800;
+    line-height: .94;
+    letter-spacing: -.052em;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: transparent;
+    background: linear-gradient(112deg, #d4ffe7 4%, var(--mint) 42%, var(--mint-strong) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .lede {
+    max-width: 56ch;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .stats {
+    display: flex;
+    gap: 0;
+    margin: 26px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .stats > div {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px 12px 0;
+  }
+  .stats > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+  .stats dt {
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .stats dd {
+    margin: 3px 0 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: clamp(22px, 2.5vw, 29px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.04em;
+  }
+  .specs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+  .spec {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(8, 13, 16, .55);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .03em;
+  }
+  .spec::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--mint-strong); opacity: .8; }
+
+  .hero-device { position: relative; display: flex; flex-direction: column; align-items: center; perspective: 1000px; }
+  .hero-device::before {
+    content: "";
+    position: absolute;
+    inset: 12% 2% 4%;
+    z-index: -1;
+    background: radial-gradient(circle at 50% 45%, rgba(79, 240, 154, .2), transparent 64%);
+    filter: blur(34px);
+  }
+  .device-shell {
+    position: relative;
+    width: min(352px, 100%);
+    padding: 18px 18px 13px;
+    border: 1px solid rgba(159, 206, 183, .2);
+    border-radius: 26px;
+    background:
+      linear-gradient(160deg, rgba(28, 38, 34, .96), rgba(8, 12, 10, .99) 46%, rgba(19, 27, 23, .98));
+    box-shadow:
+      0 44px 100px rgba(0, 0, 0, .62),
+      inset 0 1px 0 rgba(255, 255, 255, .09),
+      inset 0 -1px 0 rgba(0, 0, 0, .6);
+    transform: rotate(-3.5deg);
+  }
+  .device-spec {
+    position: absolute;
+    top: -13px;
+    right: -10px;
+    padding: 5px 9px;
+    border: 1px solid rgba(143, 255, 195, .26);
+    border-radius: 999px;
+    background: rgba(7, 16, 11, .92);
+    color: var(--mint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .08em;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+  }
+  .device-screen {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border: 1px solid rgba(143, 255, 195, .16);
+    border-radius: 9px;
+    background: #06100a;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, .9), 0 0 30px rgba(79, 240, 154, .11);
+  }
+  .device-screen > * { position: absolute; inset: 0; }
+  .device-screen .hero-art { width: 100%; height: 100%; display: block; }
+  .device-screen img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; z-index: 1; }
+  .device-chin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 4px 0;
+  }
+  .device-brand {
+    color: #799185;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .26em;
+  }
+  .device-led { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px rgba(143, 255, 195, .8); }
+  .device-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    width: min(352px, 100%);
+    margin-top: 20px;
+    padding: 0 6px;
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .device-caption strong {
+    overflow: hidden;
+    color: var(--muted);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------- catalog controls ---------- */
+  .catalog { scroll-margin-top: 90px; }
+  .catalog-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .catalog-head h2 {
+    margin: 4px 0 0;
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 750;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+  }
+  .catalog-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 1 1 460px; flex-wrap: wrap; }
+  .search { position: relative; flex: 1 1 280px; width: auto; max-width: 380px; }
+  .search .icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    color: var(--muted-2);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 42px;
+    padding: 0 44px 0 38px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(9, 14, 17, .72);
+    color: var(--text);
+    outline: none;
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .search input::placeholder { color: var(--muted-2); }
+  .search input:focus { border-color: rgba(79, 240, 154, .46); background: rgba(11, 18, 16, .9); box-shadow: 0 0 0 3px rgba(79, 240, 154, .1); }
+  .search kbd {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(5, 9, 7, .8);
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    pointer-events: none;
+  }
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(9, 14, 17, .62);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch:hover { border-color: var(--line-strong); }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch-track {
+    position: relative;
+    width: 33px;
+    height: 19px;
+    flex: 0 0 auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: #101815;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #678074;
+    transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .switch input:checked + .switch-track { border-color: rgba(79, 240, 154, .5); background: rgba(28, 102, 65, .5); }
+  .switch input:checked + .switch-track .switch-thumb { transform: translateX(14px); background: var(--mint); box-shadow: 0 0 8px rgba(143, 255, 195, .6); }
+  .switch input:focus-visible + .switch-track { box-shadow: 0 0 0 3px rgba(143, 255, 195, .16); }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 14px 0 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    transition: color .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .chip:hover { color: var(--text); border-color: var(--line-strong); background: rgba(16, 26, 22, .6); }
+  .chip.active { color: #c9ffe0; border-color: rgba(79, 240, 154, .48); background: rgba(31, 108, 69, .24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+  .chip-count { color: inherit; font-size: 9px; opacity: .5; }
+  .result-count {
+    margin: 4px 0 18px;
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .result-count::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 7px; border-radius: 50%; background: var(--mint-strong); vertical-align: 1px; opacity: .8; }
+
+  /* ---------- grid / cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 17px; }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(15, 22, 28, .92), rgba(7, 11, 14, .98));
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(80% 55% at 50% 0%, rgba(143, 255, 195, .075), transparent 65%);
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  .card:hover { border-color: rgba(143, 255, 195, .3); box-shadow: 0 14px 32px rgba(0, 0, 0, .38); }
+  .card:hover::before { opacity: 1; }
+  .card.enter { animation: card-rise .42s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 14ms); }
+  .thumb {
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #080f0b, #050806);
+  }
+  .thumb-screen {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border: 1px solid rgba(143, 255, 195, .09);
+    border-radius: 6px;
+    background: #06100a;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, .72);
+  }
+  .thumb-screen > img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    image-rendering: pixelated;
+    transition: filter .35s ease;
+  }
+  .card:hover .thumb-screen > img { filter: brightness(1.06); }
+  .thumb .fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgba(216, 255, 231, .72);
+    font-family: var(--font-mono);
+    font-size: clamp(20px, 5vw, 30px);
+    font-weight: 700;
+    letter-spacing: .16em;
+  }
+  .screen-state,
+  .screen-size {
+    position: absolute;
+    z-index: 3;
+    top: 14px;
+    padding: 4px 7px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(5, 10, 7, .78);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .screen-state { left: 14px; }
+  .screen-size { right: 14px; letter-spacing: .02em; }
+  .screen-state.built { color: var(--mint); border-color: rgba(79, 240, 154, .34); }
+  .screen-state.building { color: var(--ice); border-color: rgba(156, 199, 255, .34); }
+  .screen-state.building::before { content: ""; display: inline-block; width: 4px; height: 4px; margin-right: 5px; border-radius: 50%; background: var(--ice); vertical-align: 1px; animation: pulse 1.2s ease-in-out infinite; }
+  .screen-state.failed { color: var(--red); border-color: rgba(255, 133, 133, .34); }
+  .card-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px 13px 14px;
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.018em;
+  }
+  .byline { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .byline span { color: #b4c8bc; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .03em;
+  }
+  .tag.genre { color: #b7d6c2; border-color: rgba(159, 206, 183, .2); }
+  .tag.built { color: var(--mint); border-color: rgba(79, 240, 154, .3); }
+  .tag.building { color: var(--ice); border-color: rgba(156, 199, 255, .3); }
+  .tag.failed { color: var(--red); border-color: rgba(255, 133, 133, .3); }
+  .tag.warn { color: var(--amber); border-color: rgba(244, 201, 120, .3); }
+  .card-actions { display: grid; gap: 7px; margin-top: auto; padding-top: 4px; }
+  .card-actions .btn { min-height: 34px; padding: 7px 9px; border-radius: 8px; font-size: 11px; }
+  .card-actions .btn .icon { width: 14px; height: 14px; }
+  .card-actions.has-build { grid-template-columns: 1fr 1fr 38px; }
+  .card-actions.has-build .play { grid-column: 1 / -1; }
+  .card-actions.has-build .upload { grid-column: 1 / 2; }
+  .card-actions.has-build .build { grid-column: 2 / 3; }
+  .card-actions.has-build .info { grid-column: 3 / 4; }
+  .card-actions.buildless { grid-template-columns: 1fr 38px; }
+  .card-actions.buildless .build { grid-column: 1 / 2; }
+  .card-actions.buildless .info { grid-column: 2 / 3; }
+  .card-actions .info { min-height: 34px; }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 58px 22px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 18px;
+    background: rgba(8, 12, 15, .48);
+    text-align: center;
+  }
+  .empty h3 { margin: 4px 0 0; font-size: 18px; letter-spacing: -.02em; }
+  .empty p { max-width: 44ch; margin: 0; color: var(--muted); font-size: 13px; }
+  .empty .btn { margin-top: 8px; }
+  .empty-art { width: 72px; height: 44px; color: var(--mint); opacity: .72; }
+  .catalog-error { border-color: rgba(255, 133, 133, .22); background: rgba(30, 10, 10, .22); }
+  .catalog-error .eyebrow { color: var(--red); }
+
+  /* ---------- skeleton ---------- */
+  .skeleton { pointer-events: none; }
+  .skeleton .thumb-screen { box-shadow: none; }
+  .sk {
+    background: linear-gradient(90deg, rgba(255, 255, 255, .035) 0%, rgba(255, 255, 255, .09) 45%, rgba(255, 255, 255, .035) 100%);
+    background-size: 220% 100%;
+    animation: shimmer 1.45s ease-in-out infinite;
+  }
+  .sk-line { height: 9px; border-radius: 4px; }
+  .sk-line.w-80 { width: 80%; }
+  .sk-line.w-60 { width: 60%; }
+  .sk-line.w-45 { width: 45%; }
+  .sk-btn { height: 34px; margin-top: 8px; border-radius: 8px; }
+
+  /* ---------- modals ---------- */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(2, 4, 3, .74);
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+  }
+  .modal.hidden { display: none; }
+  .modal-card {
+    position: relative;
+    width: min(680px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(15, 22, 27, .985), rgba(7, 11, 13, .995));
+    box-shadow: 0 44px 130px rgba(0, 0, 0, .78), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .modal-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(143, 255, 195, .5), transparent);
+  }
+  .modal:not(.hidden) .modal-card { animation: modal-in .24s cubic-bezier(.2, .7, .2, 1); }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .modal-head h2 { margin: 5px 0 0; font-size: 23px; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; }
+  .modal-card .sub { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .modal-split { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(210px, .92fr); gap: 22px; align-items: start; margin-top: 19px; }
+  .fields { display: grid; gap: 11px; }
+  .field { display: grid; gap: 5px; }
+  .field label { color: var(--muted); font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+  .field select {
+    width: 100%;
+    height: 40px;
+    padding: 0 34px 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: rgba(7, 12, 10, .86);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa095' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .field select:hover { border-color: var(--line-strong); }
+  .field select:focus { border-color: rgba(79, 240, 154, .46); box-shadow: 0 0 0 3px rgba(79, 240, 154, .1); }
+  .field .hint { margin: 0; color: var(--muted-2); font-size: 10.5px; line-height: 1.5; }
+  .summary {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(5, 9, 7, .58);
+  }
+  .fqbn {
+    padding: 9px 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    background: rgba(4, 8, 6, .72);
+    color: #a9c9b7;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+  .warning {
+    margin: 0;
+    padding: 9px 10px;
+    border: 1px solid rgba(244, 201, 120, .3);
+    border-radius: 8px;
+    background: rgba(244, 201, 120, .07);
+    color: var(--amber);
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+  .summary-note { margin: 0; color: var(--muted-2); font-size: 10.5px; line-height: 1.55; }
+  .summary-note code { color: #b7d6c2; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #2f9a63;
+  }
+  .build-target,
+  .info-head {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    margin: 16px 0 18px;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(5, 9, 7, .45);
+  }
+  .build-thumb { width: 112px; flex: 0 0 auto; }
+  .build-thumb .thumb,
+  .info-thumb .thumb { padding: 5px; border: 0; background: transparent; }
+  .build-thumb .thumb-screen,
+  .info-thumb .thumb-screen { border-radius: 5px; }
+  .build-target-copy { min-width: 0; padding-top: 4px; }
+  .build-target-copy h2 { margin: 1px 0 0; font-size: 22px; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; }
+  .build-target-copy .sub { margin-top: 6px; }
+  .info-head { align-items: center; }
+  .info-thumb { width: 188px; flex: 0 0 auto; }
+  .info-head-copy { min-width: 0; }
+  .info-head-copy h2 { margin: 5px 0 0; font-size: 24px; font-weight: 750; letter-spacing: -.03em; line-height: 1.08; }
+  .info-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .info-rows { display: grid; gap: 0; margin: 18px 0 0; border-top: 1px solid var(--line); }
+  .info-row {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .info-row dt { padding-top: 2px; color: var(--muted-2); font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+  .info-row dd { margin: 0; word-break: break-word; }
+  .info-row code { color: #a9c9b7; font-family: var(--font-mono); font-size: 11px; }
+  .info-link { color: var(--mint); text-decoration: none; border-bottom: 1px solid rgba(79, 240, 154, .32); }
+  .info-link:hover { border-bottom-color: var(--mint); }
+  .info-notes {
+    margin: 16px 0 0;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .emulator-card {
+    display: flex;
+    flex-direction: column;
+    width: min(1080px, 100%);
+    height: min(82vh, 820px);
+    padding: 0;
+    overflow: hidden;
+    background: #040706;
+  }
+  .emulator-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 16, 13, .9);
+  }
+  .emulator-head .titles { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .emulator-head strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  .emulator-head .eyebrow { font-size: 9px; }
+  .emulator-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+    background:
+      radial-gradient(70% 55% at 50% 42%, rgba(23, 84, 53, .16), transparent 70%),
+      linear-gradient(180deg, #070b09, #030504);
+  }
+  .emulator-body iframe {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 1px solid rgba(143, 255, 195, .11);
+    border-radius: 10px;
+    background: #000;
+    box-shadow: 0 0 60px rgba(79, 240, 154, .08);
+  }
+
+  /* ---------- console panel ---------- */
+  .panel {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    width: min(660px, calc(100vw - 36px));
+    max-height: min(68vh, 700px);
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: rgba(6, 10, 9, .975);
+    box-shadow: 0 32px 100px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(143, 255, 195, .45), transparent);
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px 9px 15px; }
+  .panel-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .console-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px rgba(143, 255, 195, .8); animation: pulse 2s ease-in-out infinite; }
+  .panel-title-wrap strong { display: block; overflow: hidden; font-size: 12.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+  .panel-title-wrap .eyebrow { font-size: 8.5px; }
+  .panel-actions { display: flex; align-items: center; gap: 4px; }
+  .panel-status-row { padding: 0 15px 10px; }
+  .panel-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(8, 13, 11, .7);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .panel-status::before { content: ""; width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: #60766a; }
+  .panel-status.ok { color: var(--mint); border-color: rgba(79, 240, 154, .28); }
+  .panel-status.ok::before { background: var(--mint); box-shadow: 0 0 8px rgba(143, 255, 195, .7); }
+  .panel-status.bad { color: var(--red); border-color: rgba(255, 133, 133, .28); }
+  .panel-status.bad::before { background: var(--red); }
+  .panel-action-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 15px 10px; }
+  .panel-action-row.hidden { display: none; }
+  .panel pre {
+    flex: 1;
+    min-height: 150px;
+    margin: 0;
+    padding: 12px 15px 16px;
+    overflow: auto;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, #050806, #070b09);
+    color: #a9c9b7;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.62;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 120;
+    max-width: min(620px, calc(100vw - 32px));
+    padding: 12px 15px 12px 38px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: rgba(8, 15, 11, .985);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, .6);
+    transform: translateX(-50%);
+    animation: toast-in .22s ease-out;
+  }
+  .toast::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 10px rgba(143, 255, 195, .75);
+    transform: translateY(-50%);
+  }
+  .toast.bad { border-color: rgba(255, 133, 133, .32); background: rgba(24, 9, 9, .985); color: #ffd9d9; }
+  .toast.bad::before { background: var(--red); box-shadow: 0 0 10px rgba(255, 133, 133, .7); }
+
+  /* ---------- animation ---------- */
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  @keyframes shimmer { from { background-position: 180% 0; } to { background-position: -60% 0; } }
+  @keyframes card-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; padding-top: 38px; }
+    .hero h1 { max-width: 15ch; }
+    .hero-device { display: none; }
+  }
+  @media (max-width: 720px) {
+    body { font-size: 14px; }
+    .topbar { gap: 9px; padding: 11px 14px; }
+    .brand { gap: 9px; }
+    .brand-copy .kicker { display: none; }
+    .brand-copy h1 { font-size: 14px; }
+    .logo { width: 38px; height: 38px; border-radius: 11px; }
+    .logo svg { width: 25px; height: 25px; }
+    .top-actions { gap: 6px; }
+    .badge { padding: 6px 9px; font-size: 10px; }
+    #refreshBtn .btn-label, #settingsBtn .btn-label { display: none; }
+    #refreshBtn, #settingsBtn { width: 38px; min-height: 38px; padding: 0; }
+    main { padding: 0 14px 100px; }
+    .hero { padding: 32px 0 34px; }
+    .hero h1 { font-size: clamp(38px, 10.5vw, 56px); }
+    .lede { font-size: 14px; }
+    .stats > div { padding: 11px 10px 10px 0; }
+    .stats > div + div { padding-left: 12px; }
+    .stats dd { font-size: 21px; }
+    .catalog-head { align-items: stretch; gap: 14px; }
+    .catalog-tools { width: 100%; justify-content: flex-start; }
+    .search { flex: 1 1 100%; width: 100%; max-width: none; }
+    .switch { flex: 0 0 auto; }
+    .chip { padding: 6px 9px; font-size: 10px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 13px; }
+    .modal { padding: 10px; }
+    .modal-card { max-height: calc(100vh - 20px); padding: 18px; border-radius: 18px; }
+    .modal-head h2 { font-size: 20px; }
+    .modal-card .modal-actions {
+      position: sticky;
+      bottom: -18px;
+      z-index: 2;
+      margin: 20px -18px -18px;
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(7, 11, 13, .78), rgba(7, 11, 13, .99) 34%);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .modal-split { grid-template-columns: 1fr; gap: 16px; }
+    .build-target { align-items: center; }
+    .build-thumb { width: 92px; }
+    .info-head { align-items: flex-start; }
+    .info-thumb { width: 132px; }
+    .info-row { grid-template-columns: 95px minmax(0, 1fr); gap: 10px; }
+    .panel { right: 10px; bottom: 10px; width: calc(100vw - 20px); max-height: 76vh; }
+    .toast { bottom: 14px; }
+  }
+  @media (max-width: 480px) {
+    .brand-copy h1 { font-size: 13px; }
+    .badge { max-width: 118px; overflow: hidden; text-overflow: ellipsis; }
+    .hero h1 { max-width: 11ch; }
+    .grid { grid-template-columns: 1fr; }
+    .build-target { align-items: flex-start; }
+    .build-thumb { width: 78px; }
+    .info-head { flex-direction: column; }
+    .info-thumb { width: 100%; max-width: 260px; }
+    .emulator-card { height: calc(100vh - 20px); }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14 5l3-3"/><path d="M21 20v-5h-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-2 2-5-5 2-2z"/><path d="M12.5 8.5L4 17v3h3l8.5-8.5"/><path d="M14 14l6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><path d="M12 7.5h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="3" y="6" width="26" height="17" rx="2.5" fill="#07120c" stroke="#2f7d58" stroke-width="1"/>
+        <rect x="6" y="9" width="20" height="11" fill="#0b2417"/>
+        <rect x="8" y="11" width="3" height="3" fill="#8fffc3"/>
+        <rect x="12" y="11" width="3" height="3" fill="#8fffc3" opacity=".8"/>
+        <rect x="16" y="11" width="3" height="3" fill="#8fffc3" opacity=".55"/>
+        <rect x="20" y="11" width="3" height="3" fill="#8fffc3" opacity=".3"/>
+        <rect x="8" y="15" width="3" height="3" fill="#8fffc3" opacity=".3"/>
+        <rect x="12" y="15" width="3" height="3" fill="#8fffc3" opacity=".55"/>
+        <rect x="16" y="15" width="3" height="3" fill="#8fffc3" opacity=".8"/>
+        <rect x="20" y="15" width="3" height="3" fill="#8fffc3"/>
+        <circle cx="11" cy="27" r="2" fill="#315d47"/>
+        <circle cx="21" cy="27" r="2" fill="#315d47"/>
+      </svg>
+    </div>
+    <div class="brand-copy">
+      <span class="kicker">Arduboy &middot; Rev A</span>
+      <h1>Flash Station</h1>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="deviceBadge" class="badge" role="status">Checking device</span>
+    <button id="refreshBtn" class="btn" type="button" aria-label="Refresh catalog and device">
+      <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+      <span class="btn-label">Refresh</span>
+    </button>
+    <button id="settingsBtn" class="btn primary" type="button" aria-label="Open build settings">
+      <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+      <span class="btn-label">Settings</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="heroHeading">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Curated Arduboy library</p>
+      <h1 id="heroHeading">Arduboy games,<br><em>built on demand.</em></h1>
+      <p class="lede">Choose from a hand-checked catalogue, compile for Leonardo + SH1106, preview the cartridge in your browser, then flash it over USB.</p>
+      <dl class="stats">
+        <div><dt>Titles</dt><dd id="statGames">&mdash;</dd></div>
+        <div><dt>Built</dt><dd id="statBuilt">&mdash;</dd></div>
+        <div><dt>Genres</dt><dd id="statGenres">&mdash;</dd></div>
+      </dl>
+      <div class="specs" aria-label="Target hardware">
+        <span class="spec">Leonardo</span>
+        <span class="spec">SH1106</span>
+        <span class="spec">Caterina</span>
+        <span class="spec">avr109</span>
+      </div>
+    </div>
+    <div class="hero-device" aria-hidden="true">
+      <div class="device-shell">
+        <span class="device-spec">SH1106 &middot; 128&times;64</span>
+        <div class="device-screen">
+          <svg class="hero-art" viewBox="0 0 128 64" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+            <rect width="128" height="64" fill="#06100a"/>
+            <g fill="#8fffc3" opacity=".5">
+              <rect x="9" y="7" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="34" y="5" width="1" height="1"/><rect x="44" y="17" width="1" height="1"/><rect x="83" y="8" width="1" height="1"/><rect x="96" y="15" width="1" height="1"/><rect x="112" y="5" width="1" height="1"/><rect x="120" y="19" width="1" height="1"/><rect x="17" y="39" width="1" height="1"/><rect x="104" y="38" width="1" height="1"/><rect x="68" y="43" width="1" height="1"/>
+            </g>
+            <g fill="#2d8a5d" opacity=".42">
+              <rect x="0" y="52" width="128" height="12"/>
+              <rect x="9" y="49" width="10" height="3"/><rect x="19" y="47" width="7" height="2"/><rect x="32" y="50" width="14" height="2"/><rect x="76" y="48" width="11" height="3"/><rect x="92" y="50" width="8" height="2"/><rect x="108" y="47" width="13" height="2"/>
+            </g>
+            <g fill="#8fffc3">
+              <rect x="54" y="25" width="20" height="3"/>
+              <rect x="58" y="21" width="12" height="4"/>
+              <rect x="50" y="28" width="4" height="8"/>
+              <rect x="74" y="28" width="4" height="8"/>
+              <rect x="58" y="33" width="12" height="5"/>
+              <rect x="60" y="38" width="2" height="3"/>
+              <rect x="66" y="38" width="2" height="3"/>
+            </g>
+            <g fill="#4ff09a">
+              <rect x="63" y="12" width="2" height="5"/>
+              <rect x="62" y="8" width="4" height="2"/>
+            </g>
+          </svg>
+          <img id="heroThumb" class="hidden" alt="" decoding="async">
+        </div>
+        <div class="device-chin">
+          <span class="device-brand">ARDUBOY</span>
+          <span class="device-led"></span>
+        </div>
+      </div>
+      <div class="device-caption">
+        <strong id="heroGameTitle">Awaiting first build</strong>
+        <span>target preview</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalog" aria-labelledby="catalogHeading">
+    <div class="catalog-head">
+      <div>
+        <p class="eyebrow">The library</p>
+        <h2 id="catalogHeading">Catalogue</h2>
+      </div>
+      <div class="catalog-tools">
+        <div class="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="searchInput" type="search" placeholder="Search titles, authors, genres..." autocomplete="off" aria-label="Search games">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <label class="switch" for="builtOnly">
+          <input id="builtOnly" type="checkbox">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span>Built only</span>
+        </label>
+      </div>
+    </div>
+    <div id="categories" class="chips" role="group" aria-label="Filter by genre"></div>
+    <p id="resultCount" class="result-count" aria-live="polite">Loading the library&hellip;</p>
+    <section id="grid" class="grid" aria-busy="true" aria-label="Game catalogue"></section>
+    <div id="emptyState" class="empty hidden">
+      <svg class="empty-art" viewBox="0 0 72 44" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="5" width="66" height="34" rx="3" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="9" y="11" width="54" height="20" stroke="currentColor" opacity=".35" stroke-width="1"/>
+        <path d="M31 17v8l8-4-8-4z" fill="currentColor"/>
+        <rect x="24" y="35" width="8" height="2" fill="currentColor" opacity=".35"/>
+        <rect x="40" y="35" width="8" height="2" fill="currentColor" opacity=".35"/>
+      </svg>
+      <h3>No cartridges found</h3>
+      <p>Try a different search, pick another genre, or turn off the built-only filter.</p>
+      <button id="clearFilters" class="btn" type="button">Clear filters</button>
+    </div>
+    <div id="catalogError" class="empty catalog-error hidden">
+      <p class="eyebrow">Station offline</p>
+      <h3>The library could not be loaded</h3>
+      <p>Check that the station is running, then try again.</p>
+      <button id="retryLoad" class="btn" type="button">Retry</button>
+    </div>
+  </section>
+</main>
+
+<aside id="panel" class="panel hidden" aria-live="polite">
+  <div class="panel-head">
+    <div class="panel-title-wrap">
+      <span class="console-dot" aria-hidden="true"></span>
+      <div>
+        <p class="eyebrow">Build console</p>
+        <strong id="panelTitle">Status</strong>
+      </div>
+    </div>
+    <div class="panel-actions">
+      <button id="copyLog" class="icon-btn" type="button" aria-label="Copy console log" title="Copy log">
+        <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+      </button>
+      <button id="panelClose" class="icon-btn" type="button" aria-label="Close console">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+  </div>
+  <div class="panel-status-row"><div id="panelStatus" class="panel-status">Idle</div></div>
+  <div id="panelActionRow" class="panel-action-row hidden"></div>
+  <pre id="panelLog" role="log" aria-label="Build and upload log"></pre>
+</aside>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Station configuration</p>
+        <h2 id="settingsHeading">Build settings</h2>
+      </div>
+      <button id="settingsClose" class="icon-btn" type="button" aria-label="Close settings">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <p class="sub">These defaults apply to every build. Upload only works for Leonardo + SH1106 + stock Caterina.</p>
+    <div class="modal-split">
+      <div>
+        <div id="settingsFields" class="fields"></div>
+        <p class="hint">Uploads use Web Serial in desktop Chrome/Edge over HTTPS or localhost. The board must be attached to this computer.</p>
+      </div>
+      <aside class="summary">
+        <span class="eyebrow">FQBN preview</span>
+        <div id="settingsFqbn" class="fqbn"></div>
+        <p id="settingsWarning" class="warning hidden"></p>
+        <p class="summary-note">Target board: <code>Leonardo</code> &middot; OLED <code>SH1106</code> &middot; bootloader <code>Caterina</code>.</p>
+      </aside>
+    </div>
+    <div class="modal-actions">
+      <button id="settingsReset" class="btn warn" type="button">Reset to target</button>
+      <button id="settingsCancel" class="btn" type="button">Cancel</button>
+      <button id="settingsSave" class="btn primary" type="button">Save settings</button>
+    </div>
+  </div>
+</div>
+
+<div id="buildModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="buildHeading">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Compile cartridge</p>
+        <h2 id="buildHeading">Build game</h2>
+      </div>
+      <button id="buildClose" class="icon-btn" type="button" aria-label="Close build dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="build-target">
+      <div id="buildThumb" class="build-thumb" aria-hidden="true"></div>
+      <div class="build-target-copy">
+        <p id="buildSubtitle" class="sub"></p>
+        <p class="sub">Builds are cached by option set. A cached build opens instantly.</p>
+      </div>
+    </div>
+    <div class="modal-split">
+      <div id="buildFields" class="fields"></div>
+      <aside class="summary">
+        <span class="eyebrow">FQBN preview</span>
+        <div id="buildFqbn" class="fqbn"></div>
+        <p id="buildWarning" class="warning hidden"></p>
+        <p class="summary-note">Only target-compatible builds can be flashed to this station&rsquo;s device.</p>
+      </aside>
+    </div>
+    <label class="check"><input id="buildForce" type="checkbox"> Rebuild even if this option set is cached</label>
+    <div class="modal-actions">
+      <button id="buildCancel" class="btn" type="button">Cancel</button>
+      <button id="buildStart" class="btn primary" type="button">Start build</button>
+    </div>
+  </div>
+</div>
+
+<div id="infoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="infoHeading">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><p class="eyebrow">Game dossier</p></div>
+      <button id="infoClose" class="icon-btn" type="button" aria-label="Close game info">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="info-head">
+      <div id="infoThumb" class="info-thumb" aria-hidden="true"></div>
+      <div class="info-head-copy">
+        <h2 id="infoHeading">Game info</h2>
+        <p id="infoSub" class="sub"></p>
+        <div id="infoMetrics" class="info-metrics"></div>
+      </div>
+    </div>
+    <dl id="infoRows" class="info-rows"></dl>
+    <p id="infoNotes" class="info-notes"></p>
+    <div class="modal-actions">
+      <button id="infoDismiss" class="btn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="emulatorModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="emulatorTitle">
+  <div class="modal-card emulator-card">
+    <div class="emulator-head">
+      <div class="titles">
+        <span class="eyebrow">Arduboy preview</span>
+        <strong id="emulatorTitle">Preview</strong>
+      </div>
+      <button id="emulatorClose" class="icon-btn" type="button" aria-label="Close preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="emulator-body">
+      <iframe id="emulatorFrame" title="Arduboy emulator" allow="autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const MODAL_IDS = ["settingsModal", "buildModal", "infoModal", "emulatorModal"];
+
+  const state = {
+    options: null,
+    settings: null,
+    catalog: [],
+    device: null,
+    category: "All",
+    query: "",
+    builtOnly: loadBuiltOnly(),
+    eventSource: null,
+    uploadBusy: false,
+    pendingGame: null,
+    emulatorGame: null,
+    loading: true
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const grid = $("grid");
+  const categories = $("categories");
+  const emptyState = $("emptyState");
+  const catalogError = $("catalogError");
+  const resultCount = $("resultCount");
+  const deviceBadge = $("deviceBadge");
+  const panel = $("panel");
+  const panelTitle = $("panelTitle");
+  const panelStatus = $("panelStatus");
+  const panelActionRow = $("panelActionRow");
+  const panelLog = $("panelLog");
+  let lastFocused = null;
+  let pendingPanelAction = null;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function icon(name) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#i-" + name);
+    use.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#i-" + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function buttonWithIcon(className, iconName, label, title) {
+    const button = el("button", "btn " + className);
+    button.type = "button";
+    button.appendChild(icon(iconName));
+    if (label) {
+      button.appendChild(el("span", "btn-label", label));
+    } else {
+      button.classList.add("icon-only");
+    }
+    if (title) {
+      button.title = title;
+      button.setAttribute("aria-label", title);
+    } else if (!label) {
+      button.setAttribute("aria-label", iconName);
+    }
+    return button;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
+  }
+
+  function statusClass(status) {
+    if (status === "built") return "built";
+    if (status === "building") return "building";
+    if (status === "failed") return "failed";
+    return "idle";
+  }
+
+  function anyModalOpen() {
+    return MODAL_IDS.some((id) => {
+      const node = $(id);
+      return node && !node.classList.contains("hidden");
+    });
+  }
+
+  function visibleModal() {
+    for (const id of MODAL_IDS) {
+      const node = $(id);
+      if (node && !node.classList.contains("hidden")) return node;
+    }
+    return null;
+  }
+
+  function openModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    if (!anyModalOpen()) lastFocused = document.activeElement;
+    modal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    const preferred = modal.querySelector("[data-autofocus]") ||
+      modal.querySelector(".field select") ||
+      modal.querySelector("iframe") ||
+      modal.querySelector("button:not([disabled])");
+    if (preferred) {
+      setTimeout(() => {
+        try { preferred.focus(); } catch (error) { /* focus can be blocked while animating */ }
+      }, 30);
+    }
+  }
+
+  function closeModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    modal.classList.add("hidden");
+    if (!anyModalOpen()) {
+      document.body.classList.remove("modal-open");
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        try { lastFocused.focus(); } catch (error) { /* ignore */ }
+      }
+    }
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, options);
+    let data = null;
+    try { data = await response.json(); } catch (error) { data = null; }
+    if (!response.ok) {
+      const detail = data && data.detail;
+      const message = (data && data.message) || (detail && detail.message) ||
+        (typeof detail === "string" ? detail : null) || ("HTTP " + response.status);
+      const error = new Error(message);
+      error.code = (data && data.error) || (detail && detail.error) || "HTTP_" + response.status;
+      error.hint = (data && data.hint) || (detail && detail.hint) || "";
+      error.log = (data && Array.isArray(data.log)) ? data.log : [];
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function showToast(text, bad = false) {
+    const toast = $("toast");
+    toast.textContent = text;
+    toast.classList.toggle("bad", bad);
+    toast.classList.remove("hidden");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.add("hidden"), bad ? 9000 : 4500);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    if (!copied) throw new Error("copy was blocked");
+  }
+
+  function clearPanelAction() {
+    panelActionRow.innerHTML = "";
+    panelActionRow.classList.add("hidden");
+    if (pendingPanelAction) {
+      const cancel = pendingPanelAction;
+      pendingPanelAction = null;
+      cancel();
+    }
+  }
+
+  function showPanelAction(label, onClick) {
+    panelActionRow.innerHTML = "";
+    const button = el("button", "btn primary", label);
+    button.type = "button";
+    button.addEventListener("click", onClick);
+    panelActionRow.append(button);
+    panelActionRow.classList.remove("hidden");
+  }
+
+  function openPanel(title) {
+    panelTitle.textContent = title;
+    panelStatus.textContent = "Starting...";
+    panelStatus.className = "panel-status";
+    panelLog.textContent = "";
+    clearPanelAction();
+    panel.classList.remove("hidden");
+  }
+
+  function setPanelStatus(text, kind = "") {
+    panelStatus.textContent = text;
+    panelStatus.className = "panel-status" + (kind ? " " + kind : "");
+  }
+
+  function appendLog(line) {
+    panelLog.textContent += line + "\n";
+    panelLog.scrollTop = panelLog.scrollHeight;
+  }
+
+  function closePanel() {
+    panel.classList.add("hidden");
+    clearPanelAction();
+    if (state.eventSource) {
+      state.eventSource.close();
+      state.eventSource = null;
+    }
+  }
+
+  function loadBuiltOnly() {
+    try {
+      return window.localStorage.getItem("arduboyBuiltOnly") === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function saveBuiltOnly(value) {
+    try {
+      window.localStorage.setItem("arduboyBuiltOnly", value ? "1" : "0");
+    } catch (error) {
+      // Keep the preference for this session even if persistence fails.
+    }
+  }
+
+  function flashApi() {
+    return window.ArduboyFlash || null;
+  }
+
+  function browserSupport() {
+    const api = flashApi();
+    return api
+      ? api.browserSupport()
+      : { supported: false, reason: "Browser flasher did not load." };
+  }
+
+  function badgeState(value) {
+    const current = value || "NO_DEVICE";
+    deviceBadge.className = "badge";
+    if (current === "READY") {
+      deviceBadge.textContent = "Device ready";
+      deviceBadge.classList.add("ready");
+    } else if (current === "BOOTLOADER") {
+      deviceBadge.textContent = "Bootloader";
+      deviceBadge.classList.add("bootloader");
+    } else if (current === "NO_DEVICE") {
+      deviceBadge.textContent = "No device";
+    } else if (current === "UNAVAILABLE") {
+      deviceBadge.textContent = "Browser flash unavailable";
+      deviceBadge.classList.add("error");
+    } else {
+      deviceBadge.textContent = "Device unknown";
+      deviceBadge.classList.add("error");
+    }
+  }
+
+  async function refreshDevice() {
+    const api = flashApi();
+    if (!api) {
+      badgeState("UNAVAILABLE");
+      deviceBadge.title = "Browser flasher did not load.";
+      return;
+    }
+    const result = await api.probe().catch((error) => ({
+      supported: true,
+      state: "NO_DEVICE",
+      reason: "Web Serial probe failed: " + error.message,
+      devices: []
+    }));
+    state.device = result;
+    if (!result.supported) {
+      badgeState("UNAVAILABLE");
+      deviceBadge.title = result.reason;
+      return;
+    }
+    badgeState(result.state);
+    const count = (result.devices || []).length;
+    deviceBadge.title = result.reason && count === 0
+      ? result.reason
+      : count
+        ? "Web Serial: " + count + " granted port(s) on this computer"
+        : "Web Serial: click Upload to select the Arduboy on this computer";
+  }
+
+  function optionsByKey() {
+    const map = {};
+    if (state.options && Array.isArray(state.options.options)) {
+      for (const option of state.options.options) map[option.key] = option;
+    }
+    return map;
+  }
+
+  function isTargetCompatible(values) {
+    const target = (state.options && state.options.target) || {};
+    return Object.keys(target).every((key) => values[key] === target[key]);
+  }
+
+  function fqbnFor(values) {
+    if (!state.options) return "";
+    const keys = Object.keys(optionsByKey());
+    const suffix = keys.map((key) => key + "=" + values[key]).join(",");
+    return state.options.fqbn + (suffix ? ":" + suffix : "");
+  }
+
+  function collectValues(prefix) {
+    const values = {};
+    for (const key of Object.keys(optionsByKey())) {
+      const select = document.getElementById(prefix + "-" + key);
+      if (select) values[key] = select.value;
+    }
+    return values;
+  }
+
+  function renderFields(containerId, prefix, values, onChange) {
+    const container = $(containerId);
+    container.textContent = "";
+    const map = optionsByKey();
+    for (const key of Object.keys(map)) {
+      const option = map[key];
+      if (option.pinned) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.id = prefix + "-" + key;
+        input.value = (values && values[key]) || option.default;
+        container.appendChild(input);
+        continue;
+      }
+      const field = el("div", "field");
+      const label = el("label", "", option.label);
+      label.htmlFor = prefix + "-" + key;
+      const select = document.createElement("select");
+      select.id = prefix + "-" + key;
+      for (const value of option.values) {
+        const item = document.createElement("option");
+        item.value = value.value;
+        item.textContent = value.label;
+        if (values && values[key] === value.value) item.selected = true;
+        select.appendChild(item);
+      }
+      select.addEventListener("change", onChange);
+      field.append(label, select);
+      container.appendChild(field);
+    }
+  }
+
+  function updatePreview(prefix, fqbnId, warningId) {
+    const values = collectValues(prefix);
+    $(fqbnId).textContent = fqbnFor(values);
+    const warning = $(warningId);
+    if (isTargetCompatible(values)) {
+      warning.classList.add("hidden");
+      warning.textContent = "";
+    } else {
+      warning.classList.remove("hidden");
+      warning.textContent = "This option set will build, but cannot be uploaded to the target device (Leonardo + SH1106 + stock Caterina).";
+    }
+    return values;
+  }
+
+  function updateStats() {
+    const total = state.catalog.length;
+    const built = state.catalog.filter((game) => game.build).length;
+    const genres = new Set(state.catalog.map((game) => game.category).filter(Boolean)).size;
+    $("statGames").textContent = String(total);
+    $("statBuilt").textContent = String(built);
+    $("statGenres").textContent = String(genres);
+  }
+
+  function updateHero() {
+    const built = state.catalog.filter((game) => game.build);
+    const showcase = built.find((item) => item.slug === "pipeboy" && item.thumb_url);
+    const game = showcase || built.find((item) => item.build.target_compatible) || built[0] || null;
+    const image = $("heroThumb");
+    if (game && game.thumb_url) {
+      if (image.getAttribute("src") !== game.thumb_url) image.src = game.thumb_url;
+      image.classList.remove("hidden");
+    } else {
+      image.classList.add("hidden");
+      image.removeAttribute("src");
+    }
+    $("heroGameTitle").textContent = game ? game.title : "Awaiting first build";
+  }
+
+  function showSkeletons() {
+    state.loading = true;
+    grid.setAttribute("aria-busy", "true");
+    grid.textContent = "";
+    emptyState.classList.add("hidden");
+    catalogError.classList.add("hidden");
+    resultCount.textContent = "Loading the library\u2026";
+    for (let index = 0; index < 8; index += 1) {
+      const card = el("div", "card skeleton");
+      const thumb = el("div", "thumb");
+      thumb.appendChild(el("div", "thumb-screen sk"));
+      const body = el("div", "card-body");
+      body.append(
+        el("div", "sk-line sk w-80"),
+        el("div", "sk-line sk w-45"),
+        el("div", "sk-line sk w-60"),
+        el("div", "sk-btn sk")
+      );
+      card.append(thumb, body);
+      grid.appendChild(card);
+    }
+  }
+
+  function openSettings() {
+    if (!state.settings) return;
+    renderFields("settingsFields", "settings", state.settings, () => updatePreview("settings", "settingsFqbn", "settingsWarning"));
+    updatePreview("settings", "settingsFqbn", "settingsWarning");
+    openModal("settingsModal");
+  }
+
+  function closeSettings() {
+    closeModal("settingsModal");
+  }
+
+  async function saveSettings() {
+    const values = collectValues("settings");
+    try {
+      state.settings = await api("/api/settings", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(values)
+      });
+      closeSettings();
+      await loadCatalog();
+      await refreshDevice();
+      if (!browserSupport().supported) {
+        showToast("Settings saved. Browser flashing unavailable: " + browserSupport().reason, true);
+      } else {
+        showToast("Settings saved.");
+      }
+    } catch (error) {
+      showToast(error.code + ": " + error.message, true);
+    }
+  }
+
+  async function resetSettings() {
+    try {
+      state.settings = await api("/api/settings/reset", { method: "POST" });
+      renderFields("settingsFields", "settings", state.settings, () => updatePreview("settings", "settingsFqbn", "settingsWarning"));
+      updatePreview("settings", "settingsFqbn", "settingsWarning");
+      await loadCatalog();
+      showToast("Reset to target defaults.");
+    } catch (error) {
+      showToast(error.code + ": " + error.message, true);
+    }
+  }
+
+  function openBuild(game) {
+    state.pendingGame = game;
+    $("buildSubtitle").textContent = game.title + " by " + game.author;
+    $("buildThumb").textContent = "";
+    $("buildThumb").appendChild(thumbFor(game));
+    renderFields("buildFields", "build", state.settings, () => updatePreview("build", "buildFqbn", "buildWarning"));
+    updatePreview("build", "buildFqbn", "buildWarning");
+    $("buildForce").checked = false;
+    openModal("buildModal");
+  }
+
+  function closeBuild() {
+    closeModal("buildModal");
+  }
+
+  async function startBuild() {
+    const game = state.pendingGame;
+    if (!game) return;
+    const values = collectValues("build");
+    const force = $("buildForce").checked;
+    closeBuild();
+    openPanel("Build: " + game.title);
+    setPanelStatus("Requesting build...");
+    try {
+      const job = await api("/api/build/" + encodeURIComponent(game.slug), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ options: values, force })
+      });
+      watchBuild(job.id, game.title);
+    } catch (error) {
+      setPanelStatus(error.code + ": " + error.message, "bad");
+      showToast(error.code + ": " + error.message, true);
+    }
+  }
+
+  function watchBuild(buildId, title) {
+    if (state.eventSource) state.eventSource.close();
+    openPanel("Build: " + title);
+    setPanelStatus("Building...");
+    const source = new EventSource("/api/builds/" + encodeURIComponent(buildId) + "/events");
+    state.eventSource = source;
+    let finished = false;
+    source.addEventListener("log", (event) => {
+      try {
+        const payload = JSON.parse(event.data);
+        if (payload && typeof payload.line === "string") appendLog(payload.line);
+      } catch (error) {
+        appendLog(event.data);
+      }
+    });
+    source.addEventListener("done", async (event) => {
+      finished = true;
+      source.close();
+      state.eventSource = null;
+      let data = null;
+      try { data = JSON.parse(event.data); } catch (error) { data = {}; }
+      const ok = data.status === "success";
+      const build = data.result || data.build || null;
+      const failure = data.error || null;
+      if (ok) {
+        setPanelStatus("Build complete.", "ok");
+        if (build) {
+          appendLog("HEX: " + build.hex_path);
+          appendLog("Program: " + build.program_bytes + " bytes");
+        }
+        showToast("Build complete.");
+      } else {
+        const message = failure ? (failure.code + ": " + failure.message) : "Build failed.";
+        setPanelStatus(message, "bad");
+        if (failure && failure.log_path) appendLog("Log: " + failure.log_path);
+        showToast(message, true);
+      }
+      await loadCatalog();
+    });
+    source.addEventListener("error", () => {
+      if (!finished) setPanelStatus("Build stream interrupted.", "bad");
+    });
+  }
+
+  async function uploadGame(game) {
+    const build = game.build;
+    if (!build) {
+      showToast("Build this game first.", true);
+      return;
+    }
+    if (!build.target_compatible) {
+      showToast("This build is not for Leonardo + SH1106 + stock Caterina.", true);
+      return;
+    }
+    if (state.uploadBusy) {
+      showToast("Another upload is already running.", true);
+      return;
+    }
+    state.uploadBusy = true;
+    openPanel("Upload: " + game.title);
+    try {
+      await uploadGameInBrowser(game);
+    } catch (error) {
+      const code = (error && error.code) || "UPLOAD_FAILED";
+      const message = (error && error.message) || String(error);
+      for (const line of ((error && error.log) || [])) appendLog(line);
+      if (code === "UPLOAD_CANCELLED") {
+        setPanelStatus("Upload cancelled.");
+        return;
+      }
+      setPanelStatus(code + ": " + message, "bad");
+      if (error && error.hint) appendLog(error.hint);
+      showToast(code + ": " + message, true);
+      if (["NO_DEVICE", "NO_ACTIVATION", "BOOTLOADER_SELECT", "BOOTLOADER_TIMEOUT"].includes(code)) {
+        showPanelAction("Enter bootloader again", () => {
+          clearPanelAction();
+          uploadGame(game);
+        });
+      }
+    } finally {
+      state.uploadBusy = false;
+      await refreshDevice();
+    }
+  }
+
+  async function requestBootloaderPort({ immediate = true } = {}) {
+    const api = flashApi();
+    if (!api) {
+      throw Object.assign(new Error("the browser flasher did not load"), {
+        code: "WEB_SERIAL_UNAVAILABLE"
+      });
+    }
+    if (immediate) {
+      setPanelStatus("Board reset — select the Arduboy bootloader in the picker.");
+      appendLog("Opening the bootloader picker...");
+      try {
+        return await api.requestPort(true);
+      } catch (error) {
+        if (!api.canRetryBootloaderFromClick(error)) throw error;
+        if (error.code === "NO_DEVICE") {
+          appendLog("Bootloader picker closed or no bootloader was listed; offering a retry.");
+        } else {
+          appendLog("Chrome needs a fresh click to show the bootloader picker.");
+        }
+      }
+    }
+    setPanelStatus("Board reset — click Select bootloader & flash.");
+    return await new Promise((resolve, reject) => {
+      pendingPanelAction = () => {
+        reject(Object.assign(new Error("upload cancelled"), { code: "UPLOAD_CANCELLED" }));
+      };
+      showPanelAction("Select bootloader & flash", async () => {
+        pendingPanelAction = null;
+        clearPanelAction();
+        setPanelStatus("Select the Arduboy bootloader in the picker.");
+        try {
+          resolve(await api.requestPort(true));
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+  }
+
+  async function uploadGameInBrowser(game) {
+    const api = flashApi();
+    if (!api) {
+      const error = new Error("the browser flasher did not load");
+      error.code = "WEB_SERIAL_UNAVAILABLE";
+      error.hint = "Reload the page.";
+      throw error;
+    }
+    const support = api.browserSupport();
+    if (!support.supported) {
+      const error = new Error(support.reason);
+      error.code = "WEB_SERIAL_UNAVAILABLE";
+      error.hint = "Use desktop Chrome/Edge over HTTPS or localhost.";
+      throw error;
+    }
+
+    const build = game.build;
+    setPanelStatus("Preparing upload...");
+    const hexPromise = fetch(
+      "/api/games/" + encodeURIComponent(game.slug) + "/hex?build=" + encodeURIComponent(build.id)
+    ).then((response) => {
+      if (!response.ok) {
+        const error = new Error("could not download the build hex (HTTP " + response.status + ")");
+        error.code = "HEX_BAD";
+        throw error;
+      }
+      return response.text();
+    });
+    hexPromise.catch(() => {});
+    const result = await api.flashFirmware({
+      loadHex: () => hexPromise,
+      requestBootloader: requestBootloaderPort,
+      log: (line) => appendLog(line)
+    });
+    setPanelStatus(
+      "Upload complete (" + result.pages + " pages, " +
+        (result.verified ? "verified" : "written") + ").",
+      "ok"
+    );
+    showToast("Uploaded to the device attached to this computer.");
+  }
+
+  function openEmulator(game) {
+    if (!game.build) {
+      showToast("Build this game first.", true);
+      return;
+    }
+    state.emulatorGame = game;
+    $("emulatorTitle").textContent = game.title;
+    const params = new URLSearchParams({ slug: game.slug, build: game.build.id, title: game.title });
+    $("emulatorFrame").src = "/emulator.html?" + params.toString();
+    openModal("emulatorModal");
+    setTimeout(() => $("emulatorFrame").focus(), 120);
+  }
+
+  function closeEmulator() {
+    closeModal("emulatorModal");
+    $("emulatorFrame").src = "about:blank";
+    state.emulatorGame = null;
+  }
+
+  function repoBaseUrl(game) {
+    const raw = (game.source_url || "").replace(/\.git$/, "");
+    if (!raw) return null;
+    try {
+      return new URL(raw).toString().replace(/\/$/, "");
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function repoWebUrl(game) {
+    const raw = repoBaseUrl(game);
+    if (!raw) return null;
+    try {
+      const url = new URL(raw);
+      if (game.commit) {
+        if (url.hostname.endsWith("github.com")) return raw + "/commit/" + game.commit;
+        if (url.hostname.endsWith("gitlab.com")) return raw + "/-/commit/" + game.commit;
+      }
+      return raw;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function formatDate(value) {
+    if (!value) return "Unknown";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString([], { dateStyle: "medium" });
+  }
+
+  function infoRow(label, value) {
+    const row = el("div", "info-row");
+    row.appendChild(el("dt", "", label));
+    const cell = el("dd");
+    if (value instanceof Node) cell.appendChild(value);
+    else cell.textContent = value;
+    row.appendChild(cell);
+    return row;
+  }
+
+  function openInfo(game) {
+    $("infoHeading").textContent = game.title;
+    $("infoSub").textContent = "by " + game.author;
+    $("infoThumb").textContent = "";
+    $("infoThumb").appendChild(thumbFor(game));
+
+    const metrics = $("infoMetrics");
+    metrics.textContent = "";
+    metrics.appendChild(statusTag(game));
+    if (game.build && game.build.program_bytes) {
+      metrics.appendChild(el("span", "tag", formatBytes(game.build.program_bytes)));
+    }
+    if (game.build && !game.build.target_compatible) {
+      metrics.appendChild(el("span", "tag warn", "Not for this device"));
+    }
+
+    const rows = $("infoRows");
+    rows.textContent = "";
+    rows.appendChild(infoRow("Author", game.author));
+    const repo = repoBaseUrl(game);
+    if (repo) {
+      const repoLink = el("a", "info-link", repo);
+      repoLink.href = repo;
+      repoLink.target = "_blank";
+      repoLink.rel = "noopener noreferrer";
+      rows.appendChild(infoRow("Repository", repoLink));
+    }
+    const lastCommitDate = game.commit_date || (game.build && game.build.build_date);
+    rows.appendChild(infoRow("Last commit", lastCommitDate ? formatDate(lastCommitDate) : "\u2014"));
+    rows.appendChild(infoRow("Category", game.category));
+    rows.appendChild(infoRow("License", game.license));
+    if (game.build && game.build.program_bytes) {
+      rows.appendChild(infoRow("Program", game.build.program_bytes + " bytes"));
+    }
+    const commitText = game.commit ? game.commit.slice(0, 12) : "unknown";
+    const commitUrl = repoWebUrl(game);
+    let commitValue;
+    if (game.commit && commitUrl) {
+      commitValue = el("a", "info-link", commitText);
+      commitValue.href = commitUrl;
+      commitValue.target = "_blank";
+      commitValue.rel = "noopener noreferrer";
+    } else {
+      commitValue = el("code", "", commitText);
+    }
+    rows.appendChild(infoRow("Commit", commitValue));
+    if (game.sketch_subdir && game.sketch_subdir !== ".") {
+      rows.appendChild(infoRow("Sketch", el("code", "", game.sketch_subdir)));
+    }
+
+    const notes = $("infoNotes");
+    notes.textContent = game.notes || "";
+    notes.classList.toggle("hidden", !game.notes);
+    openModal("infoModal");
+  }
+
+  function closeInfo() {
+    closeModal("infoModal");
+  }
+
+  function thumbFor(game) {
+    const wrapper = el("div", "thumb");
+    const screen = el("div", "thumb-screen");
+    const hue = Array.from(game.slug).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 360;
+    const fallback = el("div", "fallback", game.title.slice(0, 2).toUpperCase());
+    fallback.style.background = "linear-gradient(135deg, hsl(" + hue + " 38% 16%), hsl(" + ((hue + 55) % 360) + " 48% 8%))";
+    screen.appendChild(fallback);
+    if (game.thumb_url) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = game.thumb_url;
+      image.addEventListener("error", () => image.remove());
+      screen.appendChild(image);
+    }
+    wrapper.appendChild(screen);
+    return wrapper;
+  }
+
+  function statusLabel(game) {
+    if (game.build_status === "built") return "Built";
+    if (game.build_status === "building") return "Building";
+    if (game.build_status === "failed") return "Failed";
+    return "Not built";
+  }
+
+  function statusTag(game) {
+    if (game.build_status === "built") return el("span", "tag built", "Built");
+    if (game.build_status === "building") return el("span", "tag building", "Building");
+    if (game.build_status === "failed") return el("span", "tag failed", "Failed");
+    return el("span", "tag", "Not built");
+  }
+
+  function gameYear(game) {
+    const value = game.commit_date || (game.build && game.build.build_date);
+    const match = typeof value === "string" ? value.match(/^(\d{4})/) : null;
+    return match ? match[1] : "";
+  }
+
+  function cardFor(game) {
+    const card = el("article", "card");
+    card.dataset.status = game.build_status;
+
+    const thumb = thumbFor(game);
+    thumb.appendChild(el("span", "screen-state " + statusClass(game.build_status), statusLabel(game)));
+    if (game.build && game.build.program_bytes) {
+      const size = el("span", "screen-size", formatBytes(game.build.program_bytes));
+      size.title = game.build.program_bytes + " program bytes";
+      thumb.appendChild(size);
+    }
+    card.appendChild(thumb);
+
+    const body = el("div", "card-body");
+    const title = el("h3", "", game.title);
+    const byline = el("p", "byline");
+    const year = gameYear(game);
+    byline.append(document.createTextNode("by "));
+    byline.appendChild(el("span", "", game.author));
+    byline.append(document.createTextNode(" \u00b7 " + game.category + (year ? " \u00b7 " + year : "")));
+
+    const tags = el("div", "card-tags");
+    tags.appendChild(el("span", "tag genre", game.category));
+    tags.appendChild(el("span", "tag", game.license));
+    if (game.build && !game.build.target_compatible) {
+      tags.appendChild(el("span", "tag warn", "Not for this device"));
+    }
+    if (game.failure && game.failure.code) {
+      tags.appendChild(el("span", "tag failed", game.failure.code));
+    }
+
+    const actions = el("div", "card-actions");
+    if (game.build) {
+      actions.classList.add("has-build");
+      const playButton = buttonWithIcon("play" + (game.build.target_compatible ? " primary" : ""), "play", "Play");
+      playButton.disabled = false;
+      playButton.addEventListener("click", () => openEmulator(game));
+
+      const uploadButton = buttonWithIcon("upload", "upload", "Upload");
+      uploadButton.disabled = !game.build.target_compatible;
+      if (!game.build.target_compatible) {
+        uploadButton.title = "This build is not for Leonardo + SH1106 + stock Caterina.";
+        uploadButton.setAttribute("aria-label", "Upload unavailable: build is not for this device");
+      } else {
+        uploadButton.title = "Flash this build to the Arduboy";
+      }
+      uploadButton.addEventListener("click", () => uploadGame(game));
+
+      const buildButton = buttonWithIcon("build", "build", "Rebuild");
+      buildButton.disabled = false;
+      buildButton.addEventListener("click", () => openBuild(game));
+
+      const infoButton = buttonWithIcon("info", "info", "", "Game info");
+      infoButton.addEventListener("click", () => openInfo(game));
+
+      actions.append(playButton, uploadButton, buildButton, infoButton);
+    } else {
+      actions.classList.add("buildless");
+      const buildButton = buttonWithIcon("build primary", "build", "Build");
+      buildButton.disabled = game.build_status === "building";
+      buildButton.addEventListener("click", () => openBuild(game));
+
+      const infoButton = buttonWithIcon("info", "info", "", "Game info");
+      infoButton.addEventListener("click", () => openInfo(game));
+
+      actions.append(buildButton, infoButton);
+    }
+
+    body.append(title, byline, tags, actions);
+    card.appendChild(body);
+    return card;
+  }
+
+  function filteredGames() {
+    const query = state.query.trim().toLowerCase();
+    return state.catalog.filter((game) => {
+      if (state.category !== "All" && game.category !== state.category) return false;
+      if (state.builtOnly && !game.build) return false;
+      if (!query) return true;
+      return (game.title + " " + game.author + " " + game.slug + " " + game.category)
+        .toLowerCase()
+        .includes(query);
+    });
+  }
+
+  function updateResultCount(games) {
+    if (state.loading) {
+      resultCount.textContent = "Loading the library\u2026";
+      return;
+    }
+    if (!state.catalog.length) {
+      resultCount.textContent = "No titles loaded";
+      return;
+    }
+    const parts = ["Showing " + games.length + " of " + state.catalog.length + " titles"];
+    if (state.category !== "All") parts.push(state.category);
+    if (state.builtOnly) parts.push("built only");
+    const query = state.query.trim();
+    if (query) parts.push("\u201c" + query + "\u201d");
+    resultCount.textContent = parts.join(" \u00b7 ");
+  }
+
+  function renderCategories() {
+    const counts = new Map();
+    counts.set("All", state.catalog.length);
+    for (const game of state.catalog) {
+      counts.set(game.category, (counts.get(game.category) || 0) + 1);
+    }
+    const names = ["All", ...Array.from(new Set(state.catalog.map((game) => game.category))).sort()];
+    categories.textContent = "";
+    for (const name of names) {
+      const chip = el("button", "chip" + (name === state.category ? " active" : ""));
+      chip.type = "button";
+      chip.setAttribute("aria-pressed", String(name === state.category));
+      chip.append(document.createTextNode(name));
+      const count = counts.get(name);
+      if (count !== undefined) chip.appendChild(el("span", "chip-count", String(count)));
+      chip.addEventListener("click", () => {
+        state.category = name;
+        renderCategories();
+        renderGrid();
+      });
+      categories.appendChild(chip);
+    }
+  }
+
+  function renderGrid() {
+    state.loading = false;
+    grid.setAttribute("aria-busy", "false");
+    const games = filteredGames();
+    grid.textContent = "";
+    const fragment = document.createDocumentFragment();
+    games.forEach((game, index) => {
+      const card = cardFor(game);
+      if (index < 28) {
+        card.classList.add("enter");
+        card.style.setProperty("--i", String(index));
+      }
+      fragment.appendChild(card);
+    });
+    grid.appendChild(fragment);
+    emptyState.classList.toggle("hidden", games.length > 0);
+    updateResultCount(games);
+  }
+
+  function clearFilters() {
+    state.query = "";
+    state.category = "All";
+    state.builtOnly = false;
+    $("searchInput").value = "";
+    $("builtOnly").checked = false;
+    saveBuiltOnly(false);
+    renderCategories();
+    renderGrid();
+  }
+
+  async function loadCatalog() {
+    try {
+      const data = await api("/api/catalog");
+      state.catalog = data.games || [];
+      if (data.options) state.options = data.options;
+      if (data.settings) state.settings = data.settings;
+      catalogError.classList.add("hidden");
+      renderCategories();
+      updateStats();
+      updateHero();
+      renderGrid();
+    } catch (error) {
+      showToast(error.code + ": " + error.message, true);
+    }
+  }
+
+  async function loadAll(showLoading = false) {
+    if (showLoading || !state.catalog.length) showSkeletons();
+    catalogError.classList.add("hidden");
+    try {
+      const [options, settings, catalog] = await Promise.all([
+        api("/api/options"),
+        api("/api/settings"),
+        api("/api/catalog")
+      ]);
+      state.options = options;
+      state.settings = settings;
+      state.catalog = catalog.games || [];
+      state.loading = false;
+      renderCategories();
+      updateStats();
+      updateHero();
+      renderGrid();
+      await refreshDevice();
+    } catch (error) {
+      state.loading = false;
+      grid.setAttribute("aria-busy", "false");
+      if (!state.catalog.length) {
+        grid.textContent = "";
+        resultCount.textContent = "Library unavailable";
+        catalogError.classList.remove("hidden");
+        emptyState.classList.add("hidden");
+      }
+      showToast("Cannot load the station: " + error.message, true);
+    }
+  }
+
+  $("searchInput").addEventListener("input", (event) => {
+    state.query = event.target.value;
+    renderGrid();
+  });
+  $("refreshBtn").addEventListener("click", () => loadAll(false));
+  $("settingsBtn").addEventListener("click", openSettings);
+  $("settingsClose").addEventListener("click", closeSettings);
+  $("settingsCancel").addEventListener("click", closeSettings);
+  $("settingsSave").addEventListener("click", saveSettings);
+  $("settingsReset").addEventListener("click", resetSettings);
+  $("buildClose").addEventListener("click", closeBuild);
+  $("buildCancel").addEventListener("click", closeBuild);
+  $("buildStart").addEventListener("click", startBuild);
+  $("panelClose").addEventListener("click", closePanel);
+  $("emulatorClose").addEventListener("click", closeEmulator);
+  $("infoClose").addEventListener("click", closeInfo);
+  $("infoDismiss").addEventListener("click", closeInfo);
+  $("clearFilters").addEventListener("click", clearFilters);
+  $("retryLoad").addEventListener("click", () => loadAll(true));
+  $("builtOnly").addEventListener("change", (event) => {
+    state.builtOnly = event.target.checked;
+    saveBuiltOnly(state.builtOnly);
+    renderGrid();
+  });
+  $("copyLog").addEventListener("click", async () => {
+    const text = panelLog.textContent.trim();
+    if (!text) {
+      showToast("There is nothing in the console yet.", true);
+      return;
+    }
+    try {
+      await copyText(text);
+      showToast("Console log copied.");
+    } catch (error) {
+      showToast("Could not copy the console log.", true);
+    }
+  });
+
+  $("settingsModal").addEventListener("click", (event) => {
+    if (event.target === $("settingsModal")) closeSettings();
+  });
+  $("buildModal").addEventListener("click", (event) => {
+    if (event.target === $("buildModal")) closeBuild();
+  });
+  $("emulatorModal").addEventListener("click", (event) => {
+    if (event.target === $("emulatorModal")) closeEmulator();
+  });
+  $("infoModal").addEventListener("click", (event) => {
+    if (event.target === $("infoModal")) closeInfo();
+  });
+
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === "arduboy-emulator-close") closeEmulator();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const modal = visibleModal();
+
+    if (event.key === "Tab" && modal) {
+      const focusables = Array.from(modal.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+      )).filter((node) => !node.hidden && node.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+
+    if (event.key === "/" && !modal) {
+      const target = event.target;
+      const typing = target instanceof Element &&
+        target.closest('input, select, textarea, [contenteditable="true"]');
+      if (!typing) {
+        event.preventDefault();
+        $("searchInput").focus();
+        $("searchInput").select();
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      if (modal) {
+        event.preventDefault();
+        if (modal.id === "emulatorModal") closeEmulator();
+        else if (modal.id === "settingsModal") closeSettings();
+        else if (modal.id === "buildModal") closeBuild();
+        else if (modal.id === "infoModal") closeInfo();
+        return;
+      }
+      const search = $("searchInput");
+      if (document.activeElement === search || (state.query && document.activeElement === document.body)) {
+        search.value = "";
+        state.query = "";
+        renderGrid();
+        search.blur();
+      }
+    }
+  });
+
+  window.addEventListener("arduboy-flash-ready", () => {
+    const api = flashApi();
+    if (api && typeof api.watch === "function") api.watch(() => refreshDevice());
+    refreshDevice();
+  });
+
+  $("heroThumb").addEventListener("error", (event) => {
+    event.target.classList.add("hidden");
+    event.target.removeAttribute("src");
+  });
+
+  let deviceTimer = null;
+  function init() {
+    $("builtOnly").checked = state.builtOnly;
+    loadAll(true);
+    if (deviceTimer) clearInterval(deviceTimer);
+    deviceTimer = setInterval(refreshDevice, 5000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>
+<script type="module" src="/flash.js"></script>
+</body>
+</html>

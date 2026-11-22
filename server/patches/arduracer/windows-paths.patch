@@ -1,0 +1,14 @@
+diff --git a/racer.cpp b/racer.cpp
+index da40a7f..378dd75 100644
+--- a/racer.cpp
++++ b/racer.cpp
+@@ -1,7 +1,7 @@
+ #ifndef _RACER_H_
+ #include "racer.h"
+-#include "images\ArduRacerLogo.h"
+-#include "images\zoomNumbers.h"
++#include "images/ArduRacerLogo.h"
++#include "images/zoomNumbers.h"
+ #endif
+ 
+ // #define NO_TROPHY

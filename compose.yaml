@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    image: arduboy-flash-station:latest
+    working_dir: /app
+    user: "1000:1000"
+    ports:
+      - "4900:4900"
+    restart: unless-stopped
+    environment:
+      ARDUINO_DIRECTORIES_DATA: /app/tools/.arduino15
+      ARDUINO_DIRECTORIES_USER: /app/tools/.arduino15/user
+      ARDUINO_DIRECTORIES_DOWNLOADS: /app/tools/.arduino15/staging
+      HOME: /tmp
+      # TLS is used when scripts/gen-cert.sh has created these files.
+      ARDUBOY_TLS_CERTFILE: /app/ops/certs/server.crt
+      ARDUBOY_TLS_KEYFILE: /app/ops/certs/server.key
+    volumes:
+      - ./library:/app/library
+      - ./catalog:/app/catalog
+      - ./server:/app/server
+      - ./scripts:/app/scripts
+      - ./web:/app/web
+      - ./ops/certs:/app/ops/certs:ro
+      - ./tools/ArduinoSketch:/app/tools/ArduinoSketch
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          if [ -r /app/ops/certs/server.crt ] && [ -r /app/ops/certs/server.key ];
+          then curl -kfsS https://127.0.0.1:4900/api/games >/dev/null;
+          else curl -fsS http://127.0.0.1:4900/api/games >/dev/null; fi
+      interval: 30s
+      timeout: 5s
+      retries: 3

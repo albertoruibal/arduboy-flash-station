@@ -1,0 +1,35 @@
+diff --git a/TheSocialDistanceGame.ino b/TheSocialDistanceGame.ino
+index c7df23d..4ab4a4e 100644
+--- a/TheSocialDistanceGame.ino
++++ b/TheSocialDistanceGame.ino
+@@ -5,8 +5,8 @@
+ #include <Arduboy2.h>
+ #include <ArduboyTones.h>
+ 
+-#include "src/Pedestrian.h"
+-#include "src/Player.h"
++#include "src/pedestrian.h"
++#include "src/player.h"
+ #include "src/audio.h"
+ #include "src/images.h"
+ Arduboy2 arduboy;
+diff --git a/src/pedestrian.cpp b/src/pedestrian.cpp
+index a598c21..93b8977 100644
+--- a/src/pedestrian.cpp
++++ b/src/pedestrian.cpp
+@@ -1,4 +1,4 @@
+-#include "Pedestrian.h"
++#include "pedestrian.h"
+ 
+ Rect Pedestrian::getRect() {
+   return Rect{this->x + 3, this->y, 10, this->size};
+diff --git a/src/player.cpp b/src/player.cpp
+index 09b1a4f..fef7892 100644
+--- a/src/player.cpp
++++ b/src/player.cpp
+@@ -1,4 +1,4 @@
+-#include "Player.h"
++#include "player.h"
+ 
+ Player::Player() {
+   this->x = WIDTH / 2;
