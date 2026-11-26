@@ -21,7 +21,7 @@ out at build time.
 
 ## First catalog build
 
-The curated list is `catalog/seeds.json` and currently ships with 318 games.
+The curated list is `catalog/seeds.json` and currently ships with 317 games.
 Build one game from the UI, or build the whole catalog with the saved settings:
 
 ```bash
@@ -102,11 +102,10 @@ python3 scripts/capture-thumbs.py --workers 6
 ```
 
 The script presses B/A automatically when a game's first screen is black (some
-titles wait for a button). Three seeds cannot produce an emulator screenshot:
+titles wait for a button). Two seeds cannot produce an emulator screenshot:
 `box-stacker` and `atomic-puzzle-pack` hard-code the old devkit OLED pins
-(CS 6 / RST 12) instead of the standard Arduboy pins, and
-`pacman-advance` ships an empty sketch at the pinned commit. They are reported
-as `blank` and the UI shows its generated placeholder instead.
+(CS 6 / RST 12) instead of the standard Arduboy pins. They are reported as
+`blank` and the UI shows its generated placeholder instead.
 
 `scripts/fetch-thumbs.py` remains a best-effort fallback that pulls artwork
 from the upstream catalog; it can overwrite the emulator screenshots. Any

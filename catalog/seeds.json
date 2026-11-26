@@ -1644,18 +1644,6 @@
     "notes": "Arduboy game."
   },
   {
-    "slug": "pacman-advance",
-    "title": "Pacman Advance",
-    "author": "t21",
-    "source_url": "https://github.com/t21/Pacman_ArduboyAdvance.git",
-    "commit": "a311c0af900efb58a126555c77a363fe007f54cb",
-    "commit_date": "2018-03-22T20:34:04+01:00",
-    "sketch_subdir": ".",
-    "category": "Arcade",
-    "license": "MIT",
-    "notes": "Arduboy game."
-  },
-  {
     "slug": "brick-breaker",
     "title": "Brick Breaker",
     "author": "arod7533",
