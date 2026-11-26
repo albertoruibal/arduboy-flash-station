@@ -200,6 +200,7 @@ class Browser:
                 binary,
                 "--headless=new",
                 "--no-sandbox",
+                "--disable-dev-shm-usage",
                 "--disable-gpu",
                 "--disable-frame-rate-limit",
                 "--disable-gpu-vsync",

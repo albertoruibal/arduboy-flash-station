@@ -32,6 +32,7 @@ redistribute other projects' binaries.
 
 - Curated catalog of games with pinned sources and commits.
 - On-demand builds with server-validated options and cached artifacts.
+- One-click build or rebuild of the whole catalogue, including screenshots.
 - Build logs streamed to the browser.
 - In-browser preview through a locally fetched Ardens emulator.
 - Browser flashing over Web Serial using avr109.

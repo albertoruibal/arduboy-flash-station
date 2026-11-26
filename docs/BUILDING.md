@@ -86,6 +86,11 @@ Screenshots are captured from the locally fetched Ardens WASM player, using each
 game's target-compatible SH1106 build. They are stored as
 `library/<slug>/thumb.png` and served by the app. Screenshots are not committed.
 
+The **Build all** button in the web UI compiles every catalogue game with the
+saved settings and then captures these screenshots. Tick *Rebuild cached builds*
+to force a full recompile. The container image includes Chromium for this; the
+Ardens assets still have to be vendored first.
+
 This needs Chromium/Chrome on the host (set `CHROMIUM=/path/to/chromium` if it is
 not on `PATH`) and the emulator assets fetched first:
 

@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from server import builder
+from server.batch import BatchManager
 
 WEB = builder.ROOT / "web"
 mimetypes.add_type("application/wasm", ".wasm")
@@ -35,6 +36,13 @@ class BuildBody(BaseModel):
     force: bool = False
 
 
+class BuildAllBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    force: bool = False
+    screenshots: bool = True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     builder.LIBRARY.mkdir(parents=True, exist_ok=True)
@@ -45,6 +53,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Arduboy Flash Station", lifespan=lifespan)
 manager = builder.BuildManager()
+batch_manager = BatchManager(manager)
 
 if (WEB / "vendor").is_dir():
     app.mount("/vendor", StaticFiles(directory=WEB / "vendor"), name="vendor")
@@ -93,8 +102,13 @@ THUMB_NAMES = ("thumb.png", "thumb.jpg", "thumb.jpeg", "thumb.webp")
 
 def thumb_url_for(slug: str) -> str | None:
     for name in THUMB_NAMES:
-        if (builder.LIBRARY / slug / name).is_file():
-            return f"/api/thumbs/{slug}"
+        path = builder.LIBRARY / slug / name
+        if path.is_file():
+            try:
+                version = path.stat().st_mtime_ns
+            except OSError:
+                version = 0
+            return f"/api/thumbs/{slug}?v={version}"
     return None
 
 
@@ -105,15 +119,35 @@ def _sse(event: str, payload) -> str:
 def _job_public(job: dict) -> dict:
     return {
         "id": job["id"],
+        "kind": job.get("kind", "build"),
         "slug": job["slug"],
         "title": job["title"],
         "options": job["options"],
         "status": job["status"],
+        "progress": job.get("progress"),
         "result": job["result"],
         "error": job["error"],
         "created_at": job["created_at"],
         "finished_at": job["finished_at"],
     }
+
+
+async def _stream_job(job: dict) -> AsyncIterator[str]:
+    sent = 0
+    last_progress = None
+    while True:
+        lines = job["lines"]
+        while sent < len(lines):
+            yield _sse("log", {"line": lines[sent]})
+            sent += 1
+        progress = job.get("progress")
+        if progress is not None and progress != last_progress:
+            yield _sse("progress", progress)
+            last_progress = progress
+        if job["status"] != "running":
+            yield _sse("done", _job_public(job))
+            return
+        await asyncio.sleep(0.25)
 
 
 @app.get("/api/options")
@@ -252,6 +286,47 @@ async def api_build(slug: str, body: BuildBody | None = None):
     )
 
 
+@app.post("/api/build-all")
+async def api_build_all(body: BuildAllBody | None = None):
+    force = bool(body.force) if body else False
+    screenshots = body.screenshots if body else True
+    job = batch_manager.start(force=force, screenshots=screenshots)
+    return JSONResponse(
+        status_code=202,
+        content={
+            **_job_public(job),
+            "events_url": f"/api/build-all/{job['id']}/events",
+        },
+    )
+
+
+@app.get("/api/build-all/{batch_id}")
+async def api_build_all_status(batch_id: str):
+    job = batch_manager.get(batch_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="batch not found")
+    return _job_public(job)
+
+
+@app.get("/api/build-all/{batch_id}/events")
+async def api_build_all_events(batch_id: str):
+    job = batch_manager.get(batch_id)
+    if not job:
+        async def missing() -> AsyncIterator[str]:
+            yield _sse("error", {"message": "batch not found"})
+
+        return StreamingResponse(missing(), media_type="text/event-stream")
+
+    return StreamingResponse(
+        _stream_job(job),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
 @app.get("/api/builds/{build_id}")
 async def api_build_status(build_id: str):
     job = manager.get(build_id)
@@ -268,16 +343,9 @@ async def api_build_events(build_id: str):
     async def stream() -> AsyncIterator[str]:
         job = manager.get(build_id)
         if job:
-            sent = 0
-            while True:
-                lines = job["lines"]
-                while sent < len(lines):
-                    yield _sse("log", {"line": lines[sent]})
-                    sent += 1
-                if job["status"] != "running":
-                    yield _sse("done", _job_public(job))
-                    return
-                await asyncio.sleep(0.25)
+            async for chunk in _stream_job(job):
+                yield chunk
+            return
 
         found = builder.find_build(build_id)
         if not found:

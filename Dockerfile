@@ -9,7 +9,7 @@ ENV ARDUINO_DIRECTORIES_DATA=/app/tools/.arduino15 \
     PYTHONUNBUFFERED=1
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl git unzip \
+    && apt-get install -y --no-install-recommends ca-certificates chromium curl git unzip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

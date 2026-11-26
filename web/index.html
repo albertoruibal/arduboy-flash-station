@@ -1028,8 +1028,8 @@
     .logo svg { width: 25px; height: 25px; }
     .top-actions { gap: 6px; }
     .badge { padding: 6px 9px; font-size: 10px; }
-    #refreshBtn .btn-label, #settingsBtn .btn-label { display: none; }
-    #refreshBtn, #settingsBtn { width: 38px; min-height: 38px; padding: 0; }
+    #buildAllBtn .btn-label, #refreshBtn .btn-label, #settingsBtn .btn-label { display: none; }
+    #buildAllBtn, #refreshBtn, #settingsBtn { width: 38px; min-height: 38px; padding: 0; }
     main { padding: 0 14px 100px; }
     .hero { padding: 32px 0 34px; }
     .hero h1 { font-size: clamp(38px, 10.5vw, 56px); }
@@ -1117,6 +1117,10 @@
   </div>
   <div class="top-actions">
     <span id="deviceBadge" class="badge" role="status">Checking device</span>
+    <button id="buildAllBtn" class="btn" type="button" aria-label="Build or rebuild all games and capture screenshots">
+      <svg class="icon" aria-hidden="true"><use href="#i-build"></use></svg>
+      <span class="btn-label">Build all</span>
+    </button>
     <button id="refreshBtn" class="btn" type="button" aria-label="Refresh catalog and device">
       <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
       <span class="btn-label">Refresh</span>
@@ -1287,6 +1291,28 @@
   </div>
 </div>
 
+<div id="buildAllModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="buildAllHeading">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">Whole catalogue</p>
+        <h2 id="buildAllHeading">Build all games</h2>
+      </div>
+      <button id="buildAllClose" class="icon-btn" type="button" aria-label="Close build-all dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <p class="sub">Compile every title in the catalogue with the saved build settings. Cached option sets are reused unless you choose to rebuild. Screenshots are captured from the target-compatible SH1106 builds afterwards.</p>
+    <label class="check"><input id="buildAllForce" type="checkbox"> Rebuild cached builds</label>
+    <label class="check"><input id="buildAllScreens" type="checkbox" checked> Capture screenshots after building</label>
+    <p id="buildAllHint" class="sub">This can take a while for the full catalogue. Progress is streamed to the build console.</p>
+    <div class="modal-actions">
+      <button id="buildAllCancel" class="btn" type="button">Cancel</button>
+      <button id="buildAllStart" class="btn primary" type="button">Build all</button>
+    </div>
+  </div>
+</div>
+
 <div id="buildModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="buildHeading">
   <div class="modal-card">
     <div class="modal-head">
@@ -1368,7 +1394,7 @@
   "use strict";
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const MODAL_IDS = ["settingsModal", "buildModal", "infoModal", "emulatorModal"];
+  const MODAL_IDS = ["settingsModal", "buildAllModal", "buildModal", "infoModal", "emulatorModal"];
 
   const state = {
     options: null,
@@ -1839,6 +1865,101 @@
 
   function closeBuild() {
     closeModal("buildModal");
+  }
+
+  function openBuildAll() {
+    $("buildAllForce").checked = false;
+    $("buildAllScreens").checked = true;
+    openModal("buildAllModal");
+  }
+
+  function closeBuildAll() {
+    closeModal("buildAllModal");
+  }
+
+  async function startBuildAll() {
+    const force = $("buildAllForce").checked;
+    const screenshots = $("buildAllScreens").checked;
+    closeBuildAll();
+    openPanel("Build all games");
+    setPanelStatus("Requesting batch build...");
+    try {
+      const job = await api("/api/build-all", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ force, screenshots })
+      });
+      watchBuildAll(job.id);
+    } catch (error) {
+      setPanelStatus(error.code + ": " + error.message, "bad");
+      showToast(error.code + ": " + error.message, true);
+    }
+  }
+
+  function watchBuildAll(batchId) {
+    if (state.eventSource) state.eventSource.close();
+    openPanel("Build all games");
+    setPanelStatus("Building...");
+    const source = new EventSource("/api/build-all/" + encodeURIComponent(batchId) + "/events");
+    state.eventSource = source;
+    let finished = false;
+    source.addEventListener("log", (event) => {
+      try {
+        const payload = JSON.parse(event.data);
+        if (payload && typeof payload.line === "string") appendLog(payload.line);
+      } catch (error) {
+        appendLog(event.data);
+      }
+    });
+    source.addEventListener("progress", (event) => {
+      let progress = null;
+      try { progress = JSON.parse(event.data); } catch (error) { progress = null; }
+      if (!progress) return;
+      if (progress.phase === "screenshots") {
+        const done = progress.done || 0;
+        const total = progress.total || 0;
+        setPanelStatus("Capturing screenshots" + (total ? " (" + done + "/" + total + ")" : "") + "...");
+      } else if (progress.phase === "building" && progress.total) {
+        const label = progress.title ? ": " + progress.title : "";
+        setPanelStatus("Building " + progress.index + "/" + progress.total + label + "...");
+      } else if (progress.phase === "complete") {
+        setPanelStatus("Finishing...");
+      }
+    });
+    source.addEventListener("done", async (event) => {
+      finished = true;
+      source.close();
+      state.eventSource = null;
+      let data = null;
+      try { data = JSON.parse(event.data); } catch (error) { data = {}; }
+      const ok = data.status === "success";
+      const result = data.result || {};
+      if (ok) {
+        const capture = result.capture || {};
+        const summary = "Built " + (result.built || 0) +
+          ", cached " + (result.cached || 0) +
+          ", failed " + (result.failed || 0);
+        let captureText = "";
+        if (capture.enabled) {
+          captureText = capture.error
+            ? " Screenshots skipped (" + capture.error + ")."
+            : " Screenshots: " + (capture.captured || 0) +
+              " captured, " + (capture.failed || 0) + " failed.";
+        }
+        appendLog("Batch summary: " + summary + "." + captureText);
+        setPanelStatus("Build all complete: " + summary + "." + captureText,
+          (result.failed || capture.failed) ? "bad" : "ok");
+        showToast("Build all complete. " + summary + ".");
+      } else {
+        const message = data.error ? (data.error.code + ": " + data.error.message) : "Build all failed.";
+        setPanelStatus(message, "bad");
+        showToast(message, true);
+      }
+      await loadCatalog();
+    });
+    source.addEventListener("error", () => {
+      if (!finished) setPanelStatus("Build-all stream interrupted.", "bad");
+    });
   }
 
   async function startBuild() {
@@ -2396,12 +2517,16 @@
     state.query = event.target.value;
     renderGrid();
   });
+  $("buildAllBtn").addEventListener("click", openBuildAll);
   $("refreshBtn").addEventListener("click", () => loadAll(false));
   $("settingsBtn").addEventListener("click", openSettings);
   $("settingsClose").addEventListener("click", closeSettings);
   $("settingsCancel").addEventListener("click", closeSettings);
   $("settingsSave").addEventListener("click", saveSettings);
   $("settingsReset").addEventListener("click", resetSettings);
+  $("buildAllClose").addEventListener("click", closeBuildAll);
+  $("buildAllCancel").addEventListener("click", closeBuildAll);
+  $("buildAllStart").addEventListener("click", startBuildAll);
   $("buildClose").addEventListener("click", closeBuild);
   $("buildCancel").addEventListener("click", closeBuild);
   $("buildStart").addEventListener("click", startBuild);
@@ -2432,6 +2557,9 @@
 
   $("settingsModal").addEventListener("click", (event) => {
     if (event.target === $("settingsModal")) closeSettings();
+  });
+  $("buildAllModal").addEventListener("click", (event) => {
+    if (event.target === $("buildAllModal")) closeBuildAll();
   });
   $("buildModal").addEventListener("click", (event) => {
     if (event.target === $("buildModal")) closeBuild();
@@ -2485,6 +2613,7 @@
         event.preventDefault();
         if (modal.id === "emulatorModal") closeEmulator();
         else if (modal.id === "settingsModal") closeSettings();
+        else if (modal.id === "buildAllModal") closeBuildAll();
         else if (modal.id === "buildModal") closeBuild();
         else if (modal.id === "infoModal") closeInfo();
         return;
